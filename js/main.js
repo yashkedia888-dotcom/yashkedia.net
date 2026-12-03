@@ -1,4 +1,4 @@
-import { CHAPTERS, WORKS as ALL, PROFILE, INFLUENCES, SELECTION, ALSO, SOUND } from './data.js?v=1796317443';
+import { CHAPTERS, WORKS as ALL, PROFILE, INFLUENCES, SELECTION, ALSO, SOUND } from './data.js?v=1796318705';
 const WORKS = ALL;
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -195,20 +195,34 @@ function openViewer(i) {
   const dl = $('#cap-dl');
   dl.replaceChildren();
   [['For', w.client], ['What', w.medium], ['Role', w.role], ['When', w.year]].forEach(([k, v]) => { if (v) dl.append(el('dt', { textContent: k }), el('dd', { textContent: v })); });
+  const wasHidden = viewer.hidden;
   viewer.hidden = false;
-  gallery?.pause?.();
+  if (wasHidden) {
+    try { history.pushState({ viewer: 1 }, ''); } catch { /* sandboxed */ }       // so the phone's Back button closes the piece, not the site
+    gallery?.stop();                                                             // no need to draw the house under a full-screen piece
+    for (const n of [document.querySelector('.bar'), $('#list'), $('#gallery')]) if (n) n.inert = true;
+    document.documentElement.style.overflow = 'hidden';
+  }
+  window.dispatchEvent(new CustomEvent('yk-viewer', { detail: { open: true, video: w.type === 'video' } }));
   $('#viewer-close').focus();
 }
-function closeViewer() {
+function closeViewer(fromPop) {
+  if (viewer.hidden) return;
   viewer.hidden = true; viewing = -1;
   $('#viewer-media').replaceChildren();
+  for (const n of [document.querySelector('.bar'), $('#list'), $('#gallery')]) if (n) n.inert = false;
+  document.documentElement.style.overflow = '';
+  if (body.classList.contains('mode-gallery')) gallery?.start();
+  window.dispatchEvent(new CustomEvent('yk-viewer', { detail: { open: false } }));
+  if (fromPop !== true && history.state?.viewer) history.back();
   lastFocus?.focus?.();
 }
+window.addEventListener('popstate', () => { if (!viewer.hidden) closeViewer(true); });
 function stepViewer(d) {
   const order = shown.includes(viewing) ? shown : WORKS.map((_, i) => i);
   openViewer(order[(order.indexOf(viewing) + d + order.length) % order.length]);
 }
-$('#viewer-close').addEventListener('click', closeViewer);
+$('#viewer-close').addEventListener('click', () => closeViewer());
 $('#viewer-media').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeViewer(); });   // click the empty margin to close
 $('#viewer-prev').addEventListener('click', () => stepViewer(-1));
 $('#viewer-next').addEventListener('click', () => stepViewer(1));
@@ -247,7 +261,7 @@ function ensureGallery() {
   if (galleryReady) return galleryReady;
   galleryReady = (async () => {
     const [{ createGallery }] = await Promise.all([
-      import('./gallery.js?v=1796317443'),
+      import('./gallery.js?v=1796318705'),
       ...['500 46px "Cinzel"', '500 16px "Garet"', '34px "Garet"'].map((f) => document.fonts.load(f)),
     ]);
     const hasRecap = await fetch('assets/recap/recap.mp4', { method: 'HEAD' }).then((r) => r.ok).catch(() => false);   // the cinema plays the recap film once it exists
@@ -417,40 +431,84 @@ window.addEventListener('keydown', (e) => {
     ['pointerdown', 'keydown', 'touchend'].forEach((t) => window.addEventListener(t, kick, true));
   }
   $('#sound-close').addEventListener('click', () => show(false));     // hiding keeps it playing
+  const openDeck = () => !panel.hidden && !panel.classList.contains('is-ghost');
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && openDeck() && viewer.hidden) show(false); });
+  document.addEventListener('pointerdown', (e) => { if (openDeck() && !e.target.closest('#sound, #sound-btn, #sound-nudge')) show(false); });
+  // a film opened from the walls has its own sound: the tape steps aside and comes back after
+  let heldForFilm = false;
+  window.addEventListener('yk-viewer', (e) => {
+    if (!ready || !player) return;
+    if (e.detail.open && e.detail.video) { if (player.getPlayerState?.() === window.YT.PlayerState.PLAYING) { heldForFilm = true; player.pauseVideo(); } }
+    else if (!e.detail.open && heldForFilm) { heldForFilm = false; player.playVideo(); }
+  });
 }
+
+if (matchMedia('(pointer: coarse)').matches && $('#hint')) $('#hint').textContent = 'Swipe up or down to walk. Swipe sideways to look. Tap a piece, then tap again to open it.';
+{ const bar = document.querySelector('.bar'); const set = () => document.documentElement.style.setProperty('--bar-h', `${bar.getBoundingClientRect().bottom}px`); if (bar) { new ResizeObserver(set).observe(bar); addEventListener('resize', set); set(); } }
 
 // ── Boot ────────────────────────────────────────────────────────
 // The site always opens on the House; the Index is one click away. Only a browser that
 // cannot draw the house at all starts on the Index.
 if (canWebGL) setMode('gallery'); else { setProgress(1); setMode('list', null); }
 
-// ── Header slider: a gold thumb glides under the hovered item and settles on the active view ──
+// ── Header slider: a gold thumb marks where you are — Gallery, Index, Info, Contact or the open music deck —
+//    glides to whatever you hover, and comes back to where you are when you move away.
 (() => {
   const bar = document.querySelector('.console');
   if (!bar) return;
   const thumb = document.createElement('span');
   thumb.className = 'thumb'; thumb.setAttribute('aria-hidden', 'true');
+  thumb.innerHTML = '<i class="dia" style="left:auto;right:7px"></i>';
   bar.prepend(thumb); bar.classList.add('has-thumb');
-  const items = () => [...bar.querySelectorAll('.toggle button, .links a, .sound-btn')];
-  const active = () => bar.querySelector('.toggle button[aria-pressed="true"]') || items()[0];
-  let cur = null;
+  const SEL = '.toggle button, .links a, .sound-btn';
+  const items = () => [...bar.querySelectorAll(SEL)];
+  const soundBtn = bar.querySelector('.sound-btn');
+  const link = (h) => bar.querySelector(`.links a[href="${h}"]`);
+  let pinned = null;     // the link just clicked, held until the reader scrolls on their own
+  const section = () => {
+    if (!body.classList.contains('mode-list')) return null;
+    if (pinned) return pinned;
+    const vh = innerHeight, c = $('#contact'), inf = $('#info');
+    const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+    if (c && (atEnd || c.getBoundingClientRect().top < vh * 0.55)) return link('#contact');
+    if (inf) { const r = inf.getBoundingClientRect(); if (r.top < vh * 0.45 && r.bottom > vh * 0.25) return link('#info'); }
+    return null;
+  };
+  const active = () => {
+    if (soundBtn?.getAttribute('aria-expanded') === 'true') return soundBtn;
+    return section() || bar.querySelector('.toggle button[aria-pressed="true"]') || items()[0];
+  };
+  let cur = null, hovering = false;
   const go = (t) => {
     if (!t) return;
     const r = t.getBoundingClientRect(), b = bar.getBoundingClientRect();
     bar.style.setProperty('--thumb-x', `${r.left - b.left}px`);
     bar.style.setProperty('--thumb-w', `${r.width}px`);
-    items().forEach((x) => x.toggleAttribute('data-thumb', false));
+    items().forEach((x) => { x.removeAttribute('data-thumb'); if (x.tagName === 'A') x.removeAttribute('aria-current'); });
     t.setAttribute('data-thumb', 'on');
+    const a = active(); if (a.tagName === 'A') a.setAttribute('aria-current', 'location');
     if (t !== cur) { thumb.classList.remove('is-moving'); void thumb.offsetWidth; thumb.classList.add('is-moving'); }
     cur = t;
   };
-  bar.addEventListener('pointerover', (e) => { const t = e.target.closest('.toggle button, .links a, .sound-btn'); if (t) go(t); });
-  bar.addEventListener('focusin', (e) => { const t = e.target.closest('.toggle button, .links a, .sound-btn'); if (t) go(t); });
-  bar.addEventListener('pointerleave', () => go(active()));
-  bar.addEventListener('focusout', () => setTimeout(() => { if (!bar.contains(document.activeElement)) go(active()); }));
-  new MutationObserver(() => go(active())).observe(bar, { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
-  new ResizeObserver(() => go(cur && bar.matches(':hover') ? cur : active())).observe(bar);
-  document.fonts?.ready.then(() => go(active()));
+  const settle = () => { if (!hovering) go(active()); };
+  bar.addEventListener('pointerover', (e) => { if (e.pointerType === 'touch') return; const t = e.target.closest(SEL); if (t) { hovering = true; go(t); } });
+  bar.addEventListener('pointerleave', () => { hovering = false; settle(); });
+  bar.addEventListener('focusin', (e) => { if (!e.target.matches(':focus-visible')) return; const t = e.target.closest(SEL); if (t) go(t); });
+  bar.addEventListener('focusout', () => setTimeout(() => { if (!bar.contains(document.activeElement)) settle(); }));
+  // clicking a section holds the thumb there; Gallery / Index / the name release it
+  bar.addEventListener('click', (e) => {
+    const t = e.target.closest(SEL); if (!t) return;
+    pinned = t.matches('.links a') ? t : null;
+    hovering = false; requestAnimationFrame(() => go(active()));
+  });
+  document.querySelector('.mark')?.addEventListener('click', () => { pinned = null; requestAnimationFrame(settle); });
+  const release = () => { if (pinned) { pinned = null; settle(); } };
+  ['wheel', 'touchmove'].forEach((t) => addEventListener(t, release, { passive: true }));
+  addEventListener('keydown', (e) => { if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(e.key)) release(); });
+  let raf = 0; addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(settle); }, { passive: true });
+  new MutationObserver(settle).observe(bar, { subtree: true, attributes: true, attributeFilter: ['aria-pressed', 'aria-expanded'] });
+  new MutationObserver(settle).observe(body, { attributes: true, attributeFilter: ['class'] });
+  new ResizeObserver(() => go(hovering && cur ? cur : active())).observe(bar);
+  document.fonts?.ready.then(settle);
   go(active());
 })();
-document.querySelector('.console .thumb')?.insertAdjacentHTML('beforeend', '<i class="dia" style="left:auto;right:7px"></i>');

@@ -20,7 +20,7 @@ const KINDS = {
   // white stucco hall: barrel vault in relief, black and white marble, urns
   salon:       { ...BASE, metal: 'silver', carve: 'silver', h: 4.7, rise: 2.5, wall: '#ece7dc', ceil: 'vault', mould: 'white', floor: 'chequer', extras: 'urns', fog: '#efebe2', bench: 0x6e1f24 },
   // mint cabinet of mirrors with a dark painted ceiling
-  terminal:    { ...BASE, metal: 'silver', carve: 'silver', w: 10, h: 5.4, wall: '#b4cbb1', ceil: 'painted', floor: 'darkparquet', rug: ['#2f4a3a', '#d9c9a3'], fog: '#d5dfd0', sky: ['#22383a', '#5d7f78'], bench: 0x2f4a3a },
+  terminal:    { ...BASE, metal: 'silver', carve: 'silver', w: 10, h: 5.4, wall: '#b4cbb1', ceil: 'painted', floor: 'darkparquet', rug: ['#2f4a3a', '#d9c9a3'], fog: '#d5dfd0', sky: ['#8fb2ae', '#eef0e2'], bench: 0x2f4a3a },
   // a small pink drawing room: lower ceiling, a rug, a rosette
   living:      { ...BASE, metal: 'champagne', carve: 'white', w: 9.4, h: 4.6, wall: '#e2c4ba', ceil: 'rosette', rug: ['#8a4a4a', '#ecdcc8'], fog: '#eedfd8', bench: 0x8a4a4a },
   // walnut and amber: a dim panelled room lit by sconces, red carpet
@@ -122,7 +122,7 @@ function frescoTex(seed, top, bottom) {
       c.addColorStop(0, warm ? 'rgba(255,236,210,.5)' : 'rgba(255,255,255,.55)'); c.addColorStop(1, 'rgba(255,255,255,0)');
       g.fillStyle = c; g.fillRect(x - q, y - q, q * 2, q * 2);
     }
-    const sh = g.createRadialGradient(w / 2, h / 2, h * 0.2, w / 2, h / 2, h * 0.56); sh.addColorStop(0, 'rgba(40,30,20,0)'); sh.addColorStop(1, 'rgba(40,30,20,.3)');
+    const sh = g.createRadialGradient(w / 2, h / 2, h * 0.2, w / 2, h / 2, h * 0.56); sh.addColorStop(0, 'rgba(40,30,20,0)'); sh.addColorStop(1, 'rgba(120,96,60,.12)');
     g.fillStyle = sh; g.fillRect(0, 0, w, h);
     g.restore();
     g.lineWidth = 16; g.strokeStyle = '#b8924a'; g.beginPath(); g.ellipse(w / 2, h / 2, w / 2 - 20, h / 2 - 20, 0, 0, 7); g.stroke();
@@ -375,7 +375,7 @@ export function createGallery({ canvas, chapters, works, portrait, showreel, onF
         disc(g, 3.2, 6.5, bas(0xffffff, { map: glow('255,236,196'), transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending }), s * (DOOR_W / 2 + sideW / 2 + 0.2), 0.012, lz);
       }
     }
-    if (!dark) for (const s of [-1, 1]) disc(g, 1.6, len, shadowMat(0.16), s * (W / 2 - 0.1), 0.008, mid);      // the floor darkens toward the walls
+    if (!dark) for (const s of [-1, 1]) disc(g, 1.6, len, shadowMat(0.09), s * (W / 2 - 0.1), 0.008, mid);      // the floor darkens toward the walls
 
     const wallGroup = (side, dz) => { const q = new THREE.Group(); q.position.set(side * (W / 2 - 0.02), 0, dz); q.rotation.y = -side * Math.PI / 2; g.add(q); return q; };
 
@@ -426,7 +426,7 @@ export function createGallery({ canvas, chapters, works, portrait, showreel, onF
       pool.position.set(0, s.cy, 0.006); pool.renderOrder = -1; pool.userData.pool = true; q.add(pool);
       const poolBase = dim ? 0.5 : 0;
       const photo = K.name === 'darkroom', rim = 0.075, mat = photo ? 0.11 : 0;
-      { const sd = new THREE.Mesh(new THREE.PlaneGeometry(s.w + 1.1, s.h + 1.1), shadowMat(0.3)); sd.position.set(0.05, s.cy - 0.12, 0.004); q.add(sd); }
+      { const sd = new THREE.Mesh(new THREE.PlaneGeometry(s.w + 0.42, s.h + 0.42), shadowMat(0.1)); sd.position.set(0.015, s.cy - 0.045, 0.004); q.add(sd); }
       const ow = s.w + 2 * (mat + rim), oh = s.h + 2 * (mat + rim);
       box(q, ow, oh, 0.09, gold, 0, s.cy, 0.045);
       box(q, ow - 0.05, oh - 0.05, 0.02, lam(0x8f6f33), 0, s.cy, 0.1);
@@ -439,7 +439,7 @@ export function createGallery({ canvas, chapters, works, portrait, showreel, onF
     // a bench to sit on, off the walking line
     if (!theater) {
       const bx = (room.index % 2 ? 1 : -1) * 1.3, bz = Math.max(mid, -INTRO - 5);
-      disc(g, 1.8, 3.4, shadowMat(0.3), bx, 0.011, bz);
+      disc(g, 1.8, 3.4, shadowMat(0.14), bx, 0.011, bz);
       const vel = lam(K.bench);
       box(g, 0.62, 0.14, 2.2, vel, bx, 0.47, bz); box(g, 0.66, 0.05, 2.24, gold, bx, 0.385, bz);
       for (const [a, b] of [[-0.25, -0.98], [0.25, -0.98], [-0.25, 0.98], [0.25, 0.98]]) cyl(g, 0.03, 0.02, 0.36, gold, bx + a, 0.18, bz + b, 8);
