@@ -1,4 +1,4 @@
-import { CHAPTERS, WORKS as ALL, PROFILE, INFLUENCES, SELECTION, ALSO, SOUND } from './data.js?v=1796283969';
+import { CHAPTERS, WORKS as ALL, PROFILE, INFLUENCES, SELECTION, ALSO, SOUND } from './data.js?v=1796284209';
 const WORKS = ALL;
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -243,7 +243,7 @@ function ensureGallery() {
   if (galleryReady) return galleryReady;
   galleryReady = (async () => {
     const [{ createGallery }] = await Promise.all([
-      import('./gallery.js?v=1796283969'),
+      import('./gallery.js?v=1796284209'),
       ...['500 46px "Cinzel"', '500 16px "Garet"', '34px "Garet"'].map((f) => document.fonts.load(f)),
     ]);
     const hasRecap = await fetch('assets/recap/recap.mp4', { method: 'HEAD' }).then((r) => r.ok).catch(() => false);   // the cinema plays the recap film once it exists
@@ -286,9 +286,18 @@ function setProgress(p) {
   const pct = Math.round(p * 100);
   $('#loader-pct').textContent = `${pct}%`;
   $('#loader-fill').style.width = `${pct}%`;
-  if (p >= 1) { body.classList.remove('is-loading'); setTimeout(() => { $('#loader').hidden = true; }, 1100); }   // fade, then take it out entirely so a stalled fade can never cover the page
+  if (p >= 1) doorReady();
 }
-setTimeout(() => { body.classList.remove('is-loading'); $('#loader').hidden = true; }, 9000);    // never trap anyone behind the loader
+// When everything is loaded the loader becomes a door. Browsers only allow sound after a click,
+// so the click that enters the house is also the one that starts the music.
+function doorReady() { const l = $('#loader'); if (l.classList.contains('is-ready')) return; l.classList.add('is-ready'); window.dispatchEvent(new Event('yk-ready')); }
+function enter(music) {
+  window.dispatchEvent(new CustomEvent('yk-enter', { detail: { music } }));
+  body.classList.remove('is-loading'); setTimeout(() => { $('#loader').hidden = true; }, 1100);   // fade, then take it out entirely so a stalled fade can never cover the page
+}
+$('#enter-go').addEventListener('click', () => enter(true));
+$('#enter-quiet').addEventListener('click', () => enter(false));
+setTimeout(doorReady, 9000);    // never trap anyone behind the loader
 
 document.querySelectorAll('.toggle button').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
 // top-bar links work from either view: the name returns to the house, the rest open the Index at that section
@@ -318,7 +327,7 @@ window.addEventListener('keydown', (e) => {
   lute.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(38 12 12)"><path d="M12 22.5c-4.2 0-6.6-2.8-6.6-6.1 0-3.4 3.1-5 4.7-8.6h3.8c1.6 3.6 4.7 5.2 4.7 8.6 0 3.3-2.400 6.100-6.600 6.100z"/><path d="M10.500 7.800V3.600h3v4.200M10.500 3.600 6.800 1.700 7.900.2l5.600 3.400"/><circle cx="12" cy="14.600" r="2"/><path d="M9.300 19h5.400M11.300 3.800V19M12.700 3.800V19"/></g></svg><i></i><i></i>';
   btn.replaceChildren(lute, el('span', { id: 'sound-label', textContent: 'Sound' }));
   $('#deck-name').replaceChildren(list ? list.label : 'Sound');
-  let player = null, ready = false, shuffled = false, wantPlay = false, started = false, declined = false;
+  let player = null, ready = false, shuffled = false, wantPlay = false, started = false, declined = false, entered = false;
   const setState = (playing, text) => {
     $('#deck-led').classList.toggle('on', playing); $('#deck-state').textContent = text;
     $('#deck-play').innerHTML = playing ? '&#10074;&#10074;' : '&#9654;'; $('#deck-play').setAttribute('aria-label', playing ? 'Pause' : 'Play');
@@ -338,10 +347,10 @@ window.addEventListener('keydown', (e) => {
         host: 'https://www.youtube-nocookie.com',
         playerVars: { listType: 'playlist', list: list.id, playsinline: 1, rel: 0 },
         events: {
-          onReady: () => { ready = true; player.setVolume(Number($('#deck-vol').value)); setState(false, 'Ready'); readout(); if (wantPlay) { wantPlay = false; player.playVideo(); } },
+          onReady: () => { ready = true; player.setVolume(Number($('#deck-vol').value)); setState(false, 'Ready'); readout(); if (declined) return; if (!entered) { player.mute(); player.playVideo(); } else if (wantPlay) { wantPlay = false; player.playVideo(); } },   // before the door is opened it runs silently, so the click only has to turn the sound on
           onStateChange: (e) => {
             const S = window.YT.PlayerState;
-            if (e.data === S.PLAYING) { setState(true, 'Now playing'); started = true; nudge.hidden = true; } else if (e.data === S.PAUSED) setState(false, 'Paused'); else if (e.data === S.BUFFERING) setState(true, 'Loading'); else if (e.data === S.ENDED) setState(false, 'Tape ended');
+            if (e.data === S.PLAYING) { setState(true, 'Now playing'); if (entered) { started = true; nudge.hidden = true; } } else if (e.data === S.PAUSED) setState(false, 'Paused'); else if (e.data === S.BUFFERING) setState(true, 'Loading'); else if (e.data === S.ENDED) setState(false, 'Tape ended');
             readout();
           },
           onError: () => { setState(false, 'Skipping'); player.nextVideo?.(); },
@@ -375,19 +384,30 @@ window.addEventListener('keydown', (e) => {
   const nudge = $('#sound-nudge');
   const hideNudge = () => { nudge.hidden = true; try { sessionStorage.setItem('yk-nudge', '1'); } catch { /* private window */ } };
   let asked = false; try { asked = !!sessionStorage.getItem('yk-nudge'); } catch { /* private window */ }
-  if (!asked) setTimeout(() => { if (!started && (panel.hidden || panel.classList.contains('is-ghost'))) nudge.hidden = false; }, 4500);
-  $('#nudge-play').addEventListener('click', () => { hideNudge(); show(true); if (ready) player.playVideo(); else wantPlay = true; });
+  $('#nudge-play').addEventListener('click', () => { hideNudge(); show(true); if (ready) { player.unMute(); player.playVideo(); } else wantPlay = true; });
   $('#nudge-no').addEventListener('click', () => { declined = true; wantPlay = false; hideNudge(); });
   btn.addEventListener('click', () => { hideNudge(); show(panel.hidden || panel.classList.contains('is-ghost')); });
   // Music starts by itself. The player loads quietly, out of sight, once the page has settled and
   // tries to play; browsers that refuse sound before a first touch get it on the first click, tap or key.
   if (list) {
-    const auto = () => { if (panel.hidden && !$('#sound-frame').firstChild) { wantPlay = true; panel.classList.add('is-ghost'); panel.hidden = false; mount(); } };
-    if (document.readyState === 'complete') setTimeout(auto, 2500); else window.addEventListener('load', () => setTimeout(auto, 2500));
+    const auto = () => { if (panel.hidden && !$('#sound-frame').firstChild) { panel.classList.add('is-ghost'); panel.hidden = false; mount(); } };
+    window.addEventListener('yk-ready', auto);
+    window.addEventListener('yk-enter', (e) => {
+      entered = true;
+      if (!e.detail.music) { declined = true; wantPlay = false; if (ready) player.pauseVideo(); hideNudge(); return; }
+      if (ready) { player.unMute(); player.setVolume(Number($('#deck-vol').value)); player.playVideo(); } else { wantPlay = true; auto(); }
+      // if a browser still held the sound back, offer it once more in the corner
+      setTimeout(() => {
+        const sounding = ready && player.getPlayerState?.() === window.YT.PlayerState.PLAYING && !player.isMuted?.();
+        if (sounding) { started = true; return; }
+        if (!asked && !declined && (panel.hidden || panel.classList.contains('is-ghost'))) nudge.hidden = false;
+      }, 6000);
+    });
     const kick = (e) => {
+      if (!entered) return;
       if (started || declined) { off(); return; }
       if (e.target.closest?.('#sound, #sound-btn, #sound-nudge')) return;       // those controls speak for themselves
-      if (ready) player.playVideo(); else wantPlay = true;
+      if (ready) { player.unMute(); player.playVideo(); } else wantPlay = true;
     };
     const off = () => ['pointerdown', 'keydown', 'touchend'].forEach((t) => window.removeEventListener(t, kick, true));
     ['pointerdown', 'keydown', 'touchend'].forEach((t) => window.addEventListener(t, kick, true));
