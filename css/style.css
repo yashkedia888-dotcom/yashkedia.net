@@ -46,7 +46,7 @@ body:not(.is-loading) #loader { opacity: 0; visibility: hidden; }
 .bar {
   position: fixed; top: 0; left: 0; right: 0; z-index: 30;
   display: flex; align-items: center; gap: clamp(14px, 3vw, 32px);
-  padding: max(14px, env(safe-area-inset-top)) var(--gutter) 14px;
+  padding: max(22px, env(safe-area-inset-top)) var(--gutter) 14px;
   font-size: 13px; font-weight: 500;
 }
 .mode-gallery .bar { pointer-events: none; }
@@ -57,12 +57,28 @@ body:not(.is-loading) #loader { opacity: 0; visibility: hidden; }
 .links a, .sound-btn { text-decoration: none; padding: 8px 0; opacity: .7; transition: opacity .2s; }
 .links a:hover, .sound-btn:hover, .sound-btn[aria-expanded="true"] { opacity: 1; }
 .sound-btn { font-size: 14px; }
-/* the House / Index switch: the one control everyone has to find */
-.toggle { display: flex; border: 1.5px solid var(--ink); background: var(--bone); box-shadow: 0 8px 24px -14px rgba(0, 0, 0, .45); }
-.toggle button { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; font-size: 15px; font-weight: 700; color: var(--ink); transition: background .2s, color .2s; }
-.toggle button svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
-.toggle button:hover { background: rgba(23, 22, 20, .1); }
-.toggle button[aria-pressed="true"] { background: var(--ink); color: var(--bone); }
+/* the House / Index switch: a gilt cartouche, with a crest above and a scroll and pendant on each side */
+.toggle {
+  --gilt: #a47c33; --gilt-hi: #d9b56a; --walnut: #2a1d10;
+  position: relative; display: flex; margin: 0 26px; padding: 4px;
+  background: linear-gradient(#fbf6e8, #ecdfc0); border: 2px solid var(--gilt); border-radius: 3px;
+  box-shadow: inset 0 0 0 2px #fbf6e8, inset 0 0 0 3px var(--gilt), 0 10px 26px -14px rgba(0, 0, 0, .55);
+}
+.toggle .orn { position: absolute; fill: var(--gilt); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .25)); pointer-events: none; }
+.toggle .orn .ln { fill: none; stroke: var(--gilt); stroke-width: 2.2; stroke-linecap: round; }
+.toggle .orn-top { width: 64px; height: 18px; left: 50%; bottom: calc(100% - 1px); margin-left: -32px; }
+.toggle .orn-l, .toggle .orn-r { width: 25px; height: 69px; top: -2px; }
+.toggle .orn-l { right: calc(100% - 1px); }
+.toggle .orn-r { left: calc(100% - 1px); transform: scaleX(-1); }
+.toggle button {
+  display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px 8px;
+  font-family: "Cinzel", "Garet", serif; font-size: 13.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+  color: #4a3718; transition: background .2s, color .2s;
+}
+.toggle button + button { border-left: 1px solid var(--gilt); }
+.toggle button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+.toggle button:hover { background: rgba(164, 124, 51, .18); }
+.toggle button[aria-pressed="true"] { background: linear-gradient(#3a2a16, var(--walnut)); color: var(--gilt-hi); box-shadow: inset 0 0 0 1px rgba(217, 181, 106, .55); }
 
 /* ── House ──────────────────────────────────────────────────── */
 #gallery { position: fixed; inset: 0; color: var(--ink); }
@@ -213,7 +229,7 @@ body.mode-gallery.is-dark .rail i { background: #f4f1ea; }
 @keyframes eq { from { height: 2px; } to { height: 10px; } }
 
 .sound {
-  position: fixed; z-index: 35; right: var(--gutter); top: 76px; width: min(340px, calc(100vw - 2 * var(--gutter)));
+  position: fixed; z-index: 35; right: var(--gutter); top: 96px; width: min(340px, calc(100vw - 2 * var(--gutter)));
   padding: 14px; color: var(--ink); background: var(--bone); border: 1px solid var(--rule);
   box-shadow: 0 24px 60px -24px rgba(0, 0, 0, .35);
 }
@@ -245,7 +261,7 @@ body.mode-gallery.is-dark .rail i { background: #f4f1ea; }
 .sound.is-album .deck-screen { aspect-ratio: auto; height: 352px; }
 
 .nudge {
-  position: fixed; z-index: 34; right: var(--gutter); top: 76px; width: min(290px, calc(100vw - 2 * var(--gutter)));
+  position: fixed; z-index: 34; right: var(--gutter); top: 96px; width: min(290px, calc(100vw - 2 * var(--gutter)));
   padding: 14px 16px; color: var(--ink); background: var(--bone); border: 1.5px solid var(--ink);
   box-shadow: 0 24px 60px -24px rgba(0, 0, 0, .45); animation: nudge .5s var(--ease) both;
 }
@@ -264,10 +280,13 @@ body.mode-gallery.is-dark .rail i { background: #f4f1ea; }
 @media (max-width: 760px) {
   .links { display: none; }
   .sound-btn span:last-child { display: none; }
-  .toggle button { padding: 9px 12px; font-size: 14px; }
+  .toggle { margin: 0 20px; padding: 3px; }
+  .toggle button { padding: 8px 9px 7px; font-size: 11.5px; letter-spacing: .1em; gap: 6px; }
+  .toggle button svg { width: 14px; height: 14px; }
+  .toggle .orn-l, .toggle .orn-r { width: 20px; height: 55px; }
   .bar { gap: 12px; }
   .rooms button span { display: none; }
-  .hint { bottom: auto; top: 84px; }
+  .hint { bottom: auto; top: 104px; }
   .info-grid { grid-template-columns: 1fr; }
   .f-search { width: 100%; }
   .plates { grid-template-columns: repeat(2, minmax(0, 1fr)); }
