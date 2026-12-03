@@ -39,7 +39,7 @@ export const CHAPTERS = [
     effect: [],
   },
   {
-    id: 'play', room: 'pool', numeral: '', title: 'Elsewhere', style: '3D and experiments',
+    id: 'play', room: 'pool', numeral: '', title: 'Elsewhere', style: '3D, event film and experiments',
     note: 'Buildings that do not exist yet.',
     effect: [],
   },
@@ -64,11 +64,11 @@ export const ALSO = {
   liftoff: ['work/info-night', 'more/liftoff-card-yash', 'deep/save-the-makerspace-reel', 'deep/launch-point-teaser', 'deep/launchpoint-recap', 'deep/info-night-t-minus-5'],
   masters: ['work/mafia-social', 'more/sic-matcha-reel', 'deep/mafia-social-reel'],
   interfaces: ['work/datahacks', 'deep/this-could-be-your-mom', 'deep/compiled5-voices', 'deep/bow-capital-ive-been-all-over', 'deep/bow-capital-uncle-sam', 'deep/datahacks-teaser', 'deep/compiled16-two-days-left', 'more/c16-keyart-animated', 'more/c16-judges-title', 'more/c16-prizes', 'reels/c16-mosaic', 'more/c16-eight-hours', 'reels/c16-four-hours', 'reels/c16-invisible', 'more/c16-ringdown', 'more/c16-behind-the-scenes'],
-  magazine: ['canva/billboard-how-0', 'more/yc-summer-cover', 'work/voiceos-fireside', 'canva/hiring-marketing', 'canva/curated-clothes-banner', 'ig/DfdSXubuvvR', 'ig/DfisVKzOe-t', 'ig/Dfkgqw0uX_9', 'ig/Df0t-Xmutpt', 'ig/DfS82-ZOSwF', 'ig/Df1Be20zqyD', 'ig/DfoJh1mThUO', 'deep/demo-day-spring-2026', 'deep/join-startup-incubator', 'deep/umms-into-ideas', 'deep/linkup-recap', 'more/sic-tabling-interviews', 'more/sic-marketing-hiring', 'reels/voiceos', 'reels/nn-recap', 'reels/potluck-invite', 'reels/potluck-recap', 'ig/Df1Kucru9QB', 'reels/podcast-arjun', 'more/podcast-regular-people'],
+  magazine: ['canva/billboard-how-0', 'more/yc-summer-cover', 'work/voiceos-fireside', 'canva/hiring-marketing', 'canva/curated-clothes-banner', 'work/salesathon-interviews', 'ig/DfdSXubuvvR', 'ig/DfisVKzOe-t', 'ig/Dfkgqw0uX_9', 'ig/Df0t-Xmutpt', 'ig/DfS82-ZOSwF', 'ig/Df1Be20zqyD', 'ig/DfoJh1mThUO', 'deep/demo-day-spring-2026', 'deep/join-startup-incubator', 'deep/umms-into-ideas', 'deep/linkup-recap', 'more/sic-tabling-interviews', 'more/sic-marketing-hiring', 'reels/voiceos', 'reels/nn-recap', 'reels/potluck-invite', 'reels/potluck-recap', 'ig/Df1Kucru9QB', 'reels/podcast-arjun', 'more/podcast-regular-people'],
   houses: ['work/air-india-mockup', 'more/ai-storyboard-pride', 'deep/floron-the-way-out', 'deep/floron-cooling-gas', 'deep/air-india-tastes-like-home', 'reels/eera', 'more/dira-three-drapes', 'deep/dira-purple-saree', 'more/kapoor-necklace', 'reels/bni-lohri', 'reels/solar-subsidy', 'work/bni-new-year', 'deep/maple-bear-new-year', 'deep/itm-lohri', 'deep/ventota-retail-logo'],
   dor: ['canva/dor-report-numbers', 'deep/dor-priyanka', 'deep/dor-weaving-dreams-invite', 'deep/dor-standee-sky', 'reels/dor-fifth-year'],
   eye: ['photos4/p4-03', 'photos4/p4-12', 'photos5/p5-05', 'photos4/p4-09', 'london/ldn-01', 'london/ldn-06', 'photos/photo-21', 'london/ldn-09', 'london/ldn-07', 'photos5/p5-07', 'photos5/p5-08', 'photos5/p5-09', 'photos5/p5-10', 'photos5/p5-11', 'photos5/p5-12', 'photos5/p5-13', 'photos5/p5-14', 'photos5/p5-15', 'photos5/p5-16', 'photos5/p5-17', 'photos5/p5-18', 'photos5/p5-19', 'photos5/p5-20', 'photos5/p5-21', 'photos5/p5-22', 'photos5/p5-23', 'photos5/p5-24', 'photos5/p5-25', 'photos5/p5-26', 'photos5/p5-27', 'photos5/p5-28', 'photos5/p5-29', 'photos5/p5-30', 'photos5/p5-31', 'photos5/p5-32', 'photos5/p5-33', 'photos5/p5-34', 'photos5/p5-35', 'photos5/p5-36', 'photos5/p5-37', 'photos5/p5-38', 'photos5/p5-39', 'photos5/p5-40', 'photos4/p4-01', 'photos4/p4-07', 'photos4/p4-08', 'photos4/p4-10', 'photos4/p4-13', 'photos4/p4-15', 'photos4/p4-16', 'photos4/p4-18', 'photos4/p4-19', 'photos4/p4-20', 'photos4/p4-21', 'photos4/p4-24', 'photos4/p4-25', 'photos/photo-27', 'photos/photo-02', 'photos2/lib-03', 'photos2/lib-04', 'photos2/lib-06', 'work/photo-ridge'],
-  play: ['work/circulate-street-night', 'work/circulate-aerial', 'work/circulate-facade-night', 'deep/ssam-jagae-app-icon'],
+  play: ['work/circulate-street-night', 'work/circulate-aerial', 'work/circulate-facade-night', 'work/commons-entry', 'work/commons-aerial-dusk', 'work/commons-interior', 'reels/tsmc-big-little-reveal', 'deep/ssam-jagae-app-icon'],
 };
 
 export const INFLUENCES = [
@@ -111,6 +111,7 @@ export const WORKS = [
 
   // ── magazine ──
   { ch: 'magazine', src: W('salesathon.jpg'), w: 1400, h: 1750, title: 'Sales-a-thon', client: 'Startup Incubator', year: '2026', medium: 'Event poster' },
+  { ch: 'magazine', src: W('salesathon-interviews.jpg'), w: 1024, h: 1024, title: 'Sales-a-thon — Win an Interview', client: 'Startup Incubator', year: '2026', medium: 'Event post, one of a series' },
   { ch: 'magazine', src: W('networking-night.jpg'), w: 1400, h: 1750, title: 'Networking Night', client: 'Startup Incubator × Red Bull', year: '2026', medium: 'Event poster' },
   { ch: 'magazine', src: W('nn-panel-1.jpg'), w: 1400, h: 1750, title: 'Networking Night Panel, No. 1', client: 'Startup Incubator', year: '2026', medium: 'Speaker series' },
   { ch: 'magazine', src: W('nn-panel-2.jpg'), w: 1400, h: 1750, title: 'Networking Night Panel, No. 2', client: 'Startup Incubator', year: '2026', medium: 'Speaker series' },
@@ -178,6 +179,10 @@ export const WORKS = [
   { ch: 'play', src: W('circulate-street-night.jpg'), w: 1400, h: 876, title: 'Circulate — Street, Night', client: 'Personal', year: '2026', medium: '3D render, Blender' },
   { ch: 'play', src: W('circulate-aerial.jpg'), w: 1400, h: 876, title: 'Circulate — Aerial', client: 'Personal', year: '2026', medium: '3D render, Blender' },
   { ch: 'play', src: W('circulate-facade-night.jpg'), w: 1400, h: 876, title: 'Circulate — Facade, Open', client: 'Personal', year: '2026', medium: '3D render, Blender' },
+  { ch: 'play', src: W('commons-entry.jpg'), w: 1920, h: 1080, title: 'Solar Glass Commons — Entry', client: 'Personal', year: '2026', medium: '3D render, Blender' },
+  { ch: 'play', src: W('commons-aerial-dusk.jpg'), w: 1920, h: 1080, title: 'Solar Glass Commons — Aerial, Dusk', client: 'Personal', year: '2026', medium: '3D render, Blender' },
+  { ch: 'play', src: W('commons-interior.jpg'), w: 1920, h: 1080, title: 'Solar Glass Commons — Interior', client: 'Personal', year: '2026', medium: '3D render, Blender' },
+  { ch: 'play', src: 'assets/reels/tsmc-big-little-reveal.mp4', poster: 'assets/reels/tsmc-big-little-reveal.jpg', w: 960, h: 720, title: 'Big Little Reveal', client: 'TSMC, UC San Diego', year: '2026', medium: 'Event recap film' },
   { ch: 'play', src: W('pool-party.jpg'), w: 1142, h: 1600, title: 'Pool Party', client: 'Personal', year: '2025', medium: 'Invitation' },
   { ch: 'play', src: W('anniversary-invite.jpg'), w: 1143, h: 1600, title: 'Twenty-Five Years', client: 'Personal', year: '2025', medium: 'Anniversary invitation' },
 
