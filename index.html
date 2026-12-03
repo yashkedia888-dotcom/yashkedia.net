@@ -6,7 +6,7 @@
 <title>Yash Kedia — Portfolio</title>
 <meta name="description" content="Yash Kedia — creative marketing, branded content and media production. A house of rooms, one for each kind of work.">
 <link rel="preload" href="assets/fonts/Garet-Regular.otf" as="font" type="font/otf" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=1795001914">
+<link rel="stylesheet" href="css/style.css?v=1796282806">
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
 </script>
@@ -20,17 +20,21 @@
 
 <header class="bar">
   <a class="mark" href="#top" data-go="gallery" aria-label="Yash Kedia, start">Yash Kedia</a>
+  <div class="toggle" role="group" aria-label="View">
+    <button type="button" data-mode="gallery" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9.5 10 3l7 6.5V17h-4.5v-5h-5v5H3z"/></svg>House</button>
+    <button type="button" data-mode="list" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h5.5v5.5H3zM11.5 3H17v5.5h-5.5zM3 11.5h5.5V17H3zM11.5 11.5H17V17h-5.5z"/></svg>Index</button>
+  </div>
   <nav class="links" aria-label="Sections">
-    <a href="#index" data-go="list">Index</a>
     <a href="#info" data-go="list">Info</a>
     <a href="#contact" data-go="list">Contact</a>
   </nav>
   <button class="sound-btn" id="sound-btn" type="button" aria-expanded="false" aria-controls="sound">Sound</button>
-  <div class="toggle" role="group" aria-label="View">
-    <button type="button" data-mode="gallery" aria-pressed="true">House</button>
-    <button type="button" data-mode="list" aria-pressed="false">Index</button>
-  </div>
 </header>
+
+<div class="nudge" id="sound-nudge" hidden role="status">
+  <p>Want music while you walk through?</p>
+  <div><button type="button" id="nudge-play">Play music</button><button type="button" id="nudge-no">Not now</button></div>
+</div>
 
 <main id="gallery" aria-label="Walk-through house">
   <canvas id="stage"></canvas>
@@ -122,6 +126,6 @@
 </aside>
 
 <div class="grain" aria-hidden="true"></div>
-<script type="module" src="js/main.js?v=1795001914"></script>
+<script type="module" src="js/main.js?v=1796282806"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-import { CHAPTERS, WORKS as ALL, PROFILE, INFLUENCES, SELECTION, ALSO, SOUND } from './data.js?v=1795001914';
+import { CHAPTERS, WORKS as ALL, PROFILE, INFLUENCES, SELECTION, ALSO, SOUND } from './data.js?v=1796282806';
 const WORKS = ALL;
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -227,7 +227,6 @@ function setMode(mode, hash) {
     if (hash) requestAnimationFrame(() => $(hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
     else window.scrollTo(0, 0);
   }
-  try { localStorage.setItem('yk-mode', mode); } catch { /* private window */ }
 }
 function rail() {
   const fill = $('#rail-fill'), hint = $('#hint');
@@ -244,7 +243,7 @@ function ensureGallery() {
   if (galleryReady) return galleryReady;
   galleryReady = (async () => {
     const [{ createGallery }] = await Promise.all([
-      import('./gallery.js?v=1795001914'),
+      import('./gallery.js?v=1796282806'),
       ...['500 46px "Cinzel"', '500 16px "Garet"', '34px "Garet"'].map((f) => document.fonts.load(f)),
     ]);
     const hasRecap = await fetch('assets/recap/recap.mp4', { method: 'HEAD' }).then((r) => r.ok).catch(() => false);   // the cinema plays the recap film once it exists
@@ -316,7 +315,7 @@ window.addEventListener('keydown', (e) => {
   const list = SOUND.find((t) => t.kind === 'youtube'), albums = SOUND.filter((t) => t.kind !== 'youtube');
   btn.replaceChildren(el('span', { className: 'eq' }, [el('i'), el('i'), el('i')]), el('span', { id: 'sound-label', textContent: 'Sound' }));
   $('#deck-name').replaceChildren(list ? list.label : 'Sound');
-  let player = null, ready = false, shuffled = false;
+  let player = null, ready = false, shuffled = false, wantPlay = false;
   const setState = (playing, text) => {
     $('#deck-led').classList.toggle('on', playing); $('#deck-state').textContent = text;
     $('#deck-play').innerHTML = playing ? '&#10074;&#10074;' : '&#9654;'; $('#deck-play').setAttribute('aria-label', playing ? 'Pause' : 'Play');
@@ -336,7 +335,7 @@ window.addEventListener('keydown', (e) => {
         host: 'https://www.youtube-nocookie.com',
         playerVars: { listType: 'playlist', list: list.id, playsinline: 1, rel: 0 },
         events: {
-          onReady: () => { ready = true; player.setVolume(Number($('#deck-vol').value)); setState(false, 'Ready'); readout(); },
+          onReady: () => { ready = true; player.setVolume(Number($('#deck-vol').value)); setState(false, 'Ready'); readout(); if (wantPlay) { wantPlay = false; player.playVideo(); } },
           onStateChange: (e) => {
             const S = window.YT.PlayerState;
             if (e.data === S.PLAYING) setState(true, 'Now playing'); else if (e.data === S.PAUSED) setState(false, 'Paused'); else if (e.data === S.BUFFERING) setState(true, 'Loading'); else if (e.data === S.ENDED) setState(false, 'Tape ended');
@@ -368,13 +367,18 @@ window.addEventListener('keydown', (e) => {
     also.append(b);
   });
   const show = (on) => { panel.hidden = !on; btn.setAttribute('aria-expanded', String(on)); if (on && !$('#sound-frame').firstChild) (list ? mount() : also.querySelector('button')?.click()); };
-  btn.addEventListener('click', () => show(panel.hidden));
+  // a one-time invitation under the Sound button, so nobody misses that there is music
+  const nudge = $('#sound-nudge');
+  const hideNudge = () => { nudge.hidden = true; try { sessionStorage.setItem('yk-nudge', '1'); } catch { /* private window */ } };
+  let asked = false; try { asked = !!sessionStorage.getItem('yk-nudge'); } catch { /* private window */ }
+  if (!asked) setTimeout(() => { if (panel.hidden) nudge.hidden = false; }, 3500);
+  $('#nudge-play').addEventListener('click', () => { wantPlay = true; hideNudge(); show(true); });
+  $('#nudge-no').addEventListener('click', hideNudge);
+  btn.addEventListener('click', () => { hideNudge(); show(panel.hidden); });
   $('#sound-close').addEventListener('click', () => show(false));     // hiding keeps it playing
 }
 
 // ── Boot ────────────────────────────────────────────────────────
-const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-let saved = null;
-try { saved = localStorage.getItem('yk-mode'); } catch { /* private window */ }
-const start = location.hash && location.hash !== '#top' ? 'list' : saved || (calm || !canWebGL ? 'list' : 'gallery');
-if (start === 'list') { setProgress(1); setMode('list', location.hash || null); } else setMode('gallery');
+// The site always opens on the House; the Index is one click away. Only a browser that
+// cannot draw the house at all starts on the Index.
+if (canWebGL) setMode('gallery'); else { setProgress(1); setMode('list', null); }
