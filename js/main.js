@@ -1,4 +1,4 @@
-import { CHAPTERS, WORKS as ALL, PROFILE, INFLUENCES, SELECTION, ALSO, SOUND } from './data.js?v=1796314331';
+import { CHAPTERS, WORKS as ALL, PROFILE, INFLUENCES, SELECTION, ALSO, SOUND } from './data.js?v=1796317259';
 const WORKS = ALL;
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -58,6 +58,7 @@ more/sic-gbm-lightbulb-arena more/sic-gbm-crown more/launchpoint-makerspace-need
 more/sic-merch-tee more/corgi-board-game-cafe
 ig/Df1Kucru9QB ig/Df1Be20zqyD ig/DfoJh1mThUO deep/save-the-makerspace-reel deep/launch-point-teaser deep/launchpoint-recap
 deep/join-startup-incubator deep/info-night-t-minus-5 deep/datahacks-teaser
+ig/Df0t-Xmutpt ig/DfS82-ZOSwF ig/DfdSXubuvvR ig/DfisVKzOe-t ig/Dfkgqw0uX_9 deep/miniso-harry-potter-1 reels3/miniso-harry-potter-2 deep/miniso-harry-potter-3 reels3/miniso-harry-potter-4
 `.trim().split(/\s+/));
 const isDraft = (src) => DRAFTS.has(src.replace(/^assets\//, '').replace(/\.\w+$/, ''));
 const RETITLE = { 'assets/more/meet-the-board-yash.jpg': 'Meet the Board — Member Card' };
@@ -246,7 +247,7 @@ function ensureGallery() {
   if (galleryReady) return galleryReady;
   galleryReady = (async () => {
     const [{ createGallery }] = await Promise.all([
-      import('./gallery.js?v=1796314331'),
+      import('./gallery.js?v=1796317259'),
       ...['500 46px "Cinzel"', '500 16px "Garet"', '34px "Garet"'].map((f) => document.fonts.load(f)),
     ]);
     const hasRecap = await fetch('assets/recap/recap.mp4', { method: 'HEAD' }).then((r) => r.ok).catch(() => false);   // the cinema plays the recap film once it exists

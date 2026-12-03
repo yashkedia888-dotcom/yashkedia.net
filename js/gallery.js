@@ -18,7 +18,7 @@ const KINDS = {
   // pale blue salon under a painted sky
   observatory: { ...BASE, metal: 'silver', carve: 'white', wall: '#bccbd1', fog: '#dfe5e6', sky: ['#7fa6c4', '#e9dcc6'], bench: 0x2f4a5c },
   // white stucco hall: barrel vault in relief, black and white marble, urns
-  salon:       { ...BASE, metal: 'ivory', carve: 'white', h: 4.7, rise: 2.5, wall: '#ece7dc', ceil: 'vault', mould: 'white', floor: 'chequer', extras: 'urns', fog: '#efebe2', bench: 0x6e1f24 },
+  salon:       { ...BASE, metal: 'silver', carve: 'silver', h: 4.7, rise: 2.5, wall: '#ece7dc', ceil: 'vault', mould: 'white', floor: 'chequer', extras: 'urns', fog: '#efebe2', bench: 0x6e1f24 },
   // mint cabinet of mirrors with a dark painted ceiling
   terminal:    { ...BASE, metal: 'silver', carve: 'silver', w: 10, h: 5.4, wall: '#b4cbb1', ceil: 'painted', floor: 'darkparquet', rug: ['#2f4a3a', '#d9c9a3'], fog: '#d5dfd0', sky: ['#22383a', '#5d7f78'], bench: 0x2f4a3a },
   // a small pink drawing room: lower ceiling, a rug, a rosette
