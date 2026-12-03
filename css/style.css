@@ -247,6 +247,7 @@ body.mode-gallery.is-dark .rail i { background: #f4f1ea; }
   box-shadow: 0 24px 60px -24px rgba(0, 0, 0, .35);
 }
 .sound[hidden] { display: none; }
+.sound.is-ghost { opacity: 0; pointer-events: none; }   /* loaded and able to play, but not shown */
 .deck-head { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; }
 .deck-kicker { margin: 0; color: var(--mute); }
 .deck-led { display: none; }

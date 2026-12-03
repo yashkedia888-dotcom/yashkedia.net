@@ -318,7 +318,7 @@ window.addEventListener('keydown', (e) => {
   lute.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(38 12 12)"><path d="M12 22.5c-4.2 0-6.6-2.8-6.6-6.1 0-3.4 3.1-5 4.7-8.6h3.8c1.6 3.6 4.7 5.2 4.7 8.6 0 3.3-2.400 6.100-6.600 6.100z"/><path d="M10.500 7.800V3.600h3v4.200M10.500 3.600 6.800 1.700 7.900.2l5.600 3.400"/><circle cx="12" cy="14.600" r="2"/><path d="M9.300 19h5.400M11.300 3.800V19M12.700 3.800V19"/></g></svg><i></i><i></i>';
   btn.replaceChildren(lute, el('span', { id: 'sound-label', textContent: 'Sound' }));
   $('#deck-name').replaceChildren(list ? list.label : 'Sound');
-  let player = null, ready = false, shuffled = false, wantPlay = false;
+  let player = null, ready = false, shuffled = false, wantPlay = false, started = false, declined = false;
   const setState = (playing, text) => {
     $('#deck-led').classList.toggle('on', playing); $('#deck-state').textContent = text;
     $('#deck-play').innerHTML = playing ? '&#10074;&#10074;' : '&#9654;'; $('#deck-play').setAttribute('aria-label', playing ? 'Pause' : 'Play');
@@ -341,7 +341,7 @@ window.addEventListener('keydown', (e) => {
           onReady: () => { ready = true; player.setVolume(Number($('#deck-vol').value)); setState(false, 'Ready'); readout(); if (wantPlay) { wantPlay = false; player.playVideo(); } },
           onStateChange: (e) => {
             const S = window.YT.PlayerState;
-            if (e.data === S.PLAYING) setState(true, 'Now playing'); else if (e.data === S.PAUSED) setState(false, 'Paused'); else if (e.data === S.BUFFERING) setState(true, 'Loading'); else if (e.data === S.ENDED) setState(false, 'Tape ended');
+            if (e.data === S.PLAYING) { setState(true, 'Now playing'); started = true; nudge.hidden = true; } else if (e.data === S.PAUSED) setState(false, 'Paused'); else if (e.data === S.BUFFERING) setState(true, 'Loading'); else if (e.data === S.ENDED) setState(false, 'Tape ended');
             readout();
           },
           onError: () => { setState(false, 'Skipping'); player.nextVideo?.(); },
@@ -369,15 +369,28 @@ window.addEventListener('keydown', (e) => {
     });
     also.append(b);
   });
-  const show = (on) => { panel.hidden = !on; btn.setAttribute('aria-expanded', String(on)); if (on && !$('#sound-frame').firstChild) (list ? mount() : also.querySelector('button')?.click()); };
+  const show = (on) => { panel.classList.remove('is-ghost'); panel.hidden = !on; btn.setAttribute('aria-expanded', String(on)); if (on && !$('#sound-frame').firstChild) (list ? mount() : also.querySelector('button')?.click()); };
   // a one-time invitation under the Sound button, so nobody misses that there is music
   const nudge = $('#sound-nudge');
   const hideNudge = () => { nudge.hidden = true; try { sessionStorage.setItem('yk-nudge', '1'); } catch { /* private window */ } };
   let asked = false; try { asked = !!sessionStorage.getItem('yk-nudge'); } catch { /* private window */ }
-  if (!asked) setTimeout(() => { if (panel.hidden) nudge.hidden = false; }, 3500);
-  $('#nudge-play').addEventListener('click', () => { wantPlay = true; hideNudge(); show(true); });
-  $('#nudge-no').addEventListener('click', hideNudge);
-  btn.addEventListener('click', () => { hideNudge(); show(panel.hidden); });
+  if (!asked) setTimeout(() => { if (!started && (panel.hidden || panel.classList.contains('is-ghost'))) nudge.hidden = false; }, 4500);
+  $('#nudge-play').addEventListener('click', () => { hideNudge(); show(true); if (ready) player.playVideo(); else wantPlay = true; });
+  $('#nudge-no').addEventListener('click', () => { declined = true; wantPlay = false; hideNudge(); });
+  btn.addEventListener('click', () => { hideNudge(); show(panel.hidden || panel.classList.contains('is-ghost')); });
+  // Music starts by itself. The player loads quietly, out of sight, once the page has settled and
+  // tries to play; browsers that refuse sound before a first touch get it on the first click, tap or key.
+  if (list) {
+    const auto = () => { if (panel.hidden && !$('#sound-frame').firstChild) { wantPlay = true; panel.classList.add('is-ghost'); panel.hidden = false; mount(); } };
+    if (document.readyState === 'complete') setTimeout(auto, 2500); else window.addEventListener('load', () => setTimeout(auto, 2500));
+    const kick = (e) => {
+      if (started || declined) { off(); return; }
+      if (e.target.closest?.('#sound, #sound-btn, #sound-nudge')) return;       // those controls speak for themselves
+      if (ready) player.playVideo(); else wantPlay = true;
+    };
+    const off = () => ['pointerdown', 'keydown', 'touchend'].forEach((t) => window.removeEventListener(t, kick, true));
+    ['pointerdown', 'keydown', 'touchend'].forEach((t) => window.addEventListener(t, kick, true));
+  }
   $('#sound-close').addEventListener('click', () => show(false));     // hiding keeps it playing
 }
 
