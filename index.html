@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Yash Kedia — Portfolio</title>
-<meta name="description" content="Yash Kedia — creative marketing, branded content and media production. A house of rooms, one for each kind of work.">
+<meta name="description" content="Yash Kedia — creative marketing, branded content and media production. A museum of rooms, one for each kind of work.">
 <link rel="preload" href="assets/fonts/Garet-Regular.otf" as="font" type="font/otf" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mrs+Saint+Delafield&text=Yash%20Kedia&display=swap">
-<link rel="stylesheet" href="css/style.css?v=1796284209">
+<link rel="stylesheet" href="css/style.css?v=1796284279">
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
 </script>
@@ -19,7 +19,7 @@
   <p class="loader-line">Yash Kedia</p>
   <div class="loader-bar"><span id="loader-pct">0%</span><i id="loader-fill"></i></div>
   <div class="enter" id="enter">
-    <button type="button" id="enter-go">Enter the house</button>
+    <button type="button" id="enter-go">Enter the museum</button>
     <button type="button" id="enter-quiet">Enter without music</button>
   </div>
 </div>
@@ -28,7 +28,7 @@
   <a class="mark" href="#top" data-go="gallery" aria-label="Yash Kedia, start">Yash Kedia</a>
   <div class="toggle" role="group" aria-label="View">
     <svg class="orn orn-top" viewBox="0 0 64 18" aria-hidden="true"><path class="ln" d="M2 17c8 0 10-7 17-7 4 0 5 4 2 5M62 17c-8 0-10-7-17-7-4 0-5 4-2 5"/><path d="M32 1c-5 6-4 12 0 16 4-4 5-10 0-16z"/><circle cx="24.5" cy="14.5" r="1.6"/><circle cx="39.5" cy="14.5" r="1.6"/></svg><svg class="orn orn-l" viewBox="0 0 26 72" aria-hidden="true"><path class="ln" d="M26 3C10 3 3 11 7 19c2 5 9 5 9 0M26 45C10 45 3 37 7 29c2-5 9-5 9 0M7 19v10M8 43v6"/><circle cx="8" cy="52" r="2.6"/><path d="M8 56c-4 6-3 12 0 15 3-3 4-9 0-15z"/><circle cx="3.2" cy="24" r="1.7"/></svg><svg class="orn orn-r" viewBox="0 0 26 72" aria-hidden="true"><path class="ln" d="M26 3C10 3 3 11 7 19c2 5 9 5 9 0M26 45C10 45 3 37 7 29c2-5 9-5 9 0M7 19v10M8 43v6"/><circle cx="8" cy="52" r="2.6"/><path d="M8 56c-4 6-3 12 0 15 3-3 4-9 0-15z"/><circle cx="3.2" cy="24" r="1.7"/></svg>
-    <button type="button" data-mode="gallery" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9.5 10 3l7 6.5V17h-4.5v-5h-5v5H3z"/></svg>House</button>
+    <button type="button" data-mode="gallery" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8 10 3l7 5H3zM5.200 8v7M8.400 8v7M11.600 8v7M14.800 8v7M4 15h12M3 17h14"/></svg>Museum</button>
     <button type="button" data-mode="list" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h5.5v5.5H3zM11.5 3H17v5.5h-5.5zM3 11.5h5.5V17H3zM11.5 11.5H17V17h-5.5z"/></svg>Index</button>
   </div>
   <nav class="links" aria-label="Sections">
@@ -43,7 +43,7 @@
   <div><button type="button" id="nudge-play">Play music</button><button type="button" id="nudge-no">Not now</button></div>
 </div>
 
-<main id="gallery" aria-label="Walk-through house">
+<main id="gallery" aria-label="Walk-through museum">
   <canvas id="stage"></canvas>
 
   <nav class="rooms" id="rooms" aria-label="Rooms"></nav>
@@ -133,6 +133,6 @@
 </aside>
 
 <div class="grain" aria-hidden="true"></div>
-<script type="module" src="js/main.js?v=1796284209"></script>
+<script type="module" src="js/main.js?v=1796284279"></script>
 </body>
 </html>
