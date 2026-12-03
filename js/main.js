@@ -1,4 +1,4 @@
-import { CHAPTERS, WORKS as ALL, PROFILE, INFLUENCES, SELECTION, ALSO, SOUND } from './data.js?v=1796319103';
+import { CHAPTERS, WORKS as ALL, PROFILE, INFLUENCES, SELECTION, ALSO, SOUND } from './data.js?v=1796320960';
 const WORKS = ALL;
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -98,7 +98,7 @@ const kindOf = (w) => (w.type === 'video' ? 'reel' : w.ch === 'eye' ? 'photo' : 
 const chOf = (w) => CHAPTERS.find((c) => c.id === w.ch);
 WORKS.forEach((w) => {
   w.kind = kindOf(w);
-  w.hay = [w.title, w.client, w.medium, w.year, w.colour, w.kind, chOf(w)?.title, chOf(w)?.style, w.style, ...(w.devices || [])].filter(Boolean).join(' ').toLowerCase();
+  w.hay = [w.title, w.client, w.medium, w.year, w.colour, w.kind, chOf(w)?.title, w.style, ...(w.devices || [])].filter(Boolean).join(' ').toLowerCase();
 });
 
 // ── Index: one grid, three ways to cut it (kind, colour, words) ─────────────
@@ -261,7 +261,7 @@ function ensureGallery() {
   if (galleryReady) return galleryReady;
   galleryReady = (async () => {
     const [{ createGallery }] = await Promise.all([
-      import('./gallery.js?v=1796319103'),
+      import('./gallery.js?v=1796320960'),
       ...['500 46px "Cinzel"', '500 16px "Garet"', '34px "Garet"'].map((f) => document.fonts.load(f)),
     ]);
     const hasRecap = await fetch('assets/recap/recap.mp4', { method: 'HEAD' }).then((r) => r.ok).catch(() => false);   // the cinema plays the recap film once it exists
@@ -355,7 +355,7 @@ window.addEventListener('keydown', (e) => {
     if (!ready) return;
     const ids = player.getPlaylist?.() || [], i = player.getPlaylistIndex?.() ?? -1, title = player.getVideoData?.().title || '';
     $('#deck-count').textContent = ids.length ? `${String(i + 1).padStart(2, '0')} / ${ids.length}` : '— / —';
-    if (title) { $('#deck-title').textContent = title; $('#sound-label').textContent = title; }
+    if (title) { $('#deck-title').textContent = title; $('#sound-label').textContent = title; $('#sound-label').title = title; }
   };
   const mount = () => {
     panel.classList.remove('is-album'); also.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', 'false'));
@@ -439,7 +439,7 @@ window.addEventListener('keydown', (e) => {
   window.addEventListener('yk-viewer', (e) => {
     if (!ready || !player) return;
     if (e.detail.open && e.detail.video) { if (player.getPlayerState?.() === window.YT.PlayerState.PLAYING) { heldForFilm = true; player.pauseVideo(); } }
-    else if (!e.detail.open && heldForFilm) { heldForFilm = false; player.playVideo(); }
+    else if (heldForFilm) { heldForFilm = false; player.playVideo(); }   // closed, or stepped on to a still
   });
 }
 
@@ -493,6 +493,9 @@ if (canWebGL) setMode('gallery'); else { setProgress(1); setMode('list', null); 
   const settle = () => { if (!hovering) go(active()); };
   bar.addEventListener('pointerover', (e) => { if (e.pointerType === 'touch') return; const t = e.target.closest(SEL); if (t) { hovering = true; go(t); } });
   bar.addEventListener('pointerleave', () => { hovering = false; settle(); });
+  // a missed pointerleave (bar resized under the cursor, tab switched) must never strand the thumb
+  document.addEventListener('pointerover', (e) => { if (hovering && !bar.contains(e.target)) { hovering = false; settle(); } });
+  addEventListener('blur', () => { hovering = false; settle(); });
   bar.addEventListener('focusin', (e) => { if (!e.target.matches(':focus-visible')) return; const t = e.target.closest(SEL); if (t) go(t); });
   bar.addEventListener('focusout', () => setTimeout(() => { if (!bar.contains(document.activeElement)) settle(); }));
   // clicking a section holds the thumb there; Gallery / Index / the name release it

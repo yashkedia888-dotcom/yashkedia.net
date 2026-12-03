@@ -336,17 +336,18 @@ export function createGallery({ canvas, chapters, works, portrait, showreel, onF
     // entrance wall with its doorway, and a portal facing the room you came from
     const wm = bas(0xffffff, { map: wallMap });
     const sideW = (W - DOOR_W) / 2;
-    for (const s of [-1, 1]) box(g, sideW, H, WALL_T, wm, s * (DOOR_W / 2 + sideW / 2), H / 2, WALL_T / 2);
-    box(g, DOOR_W, H - DOOR_H, WALL_T, wm, 0, DOOR_H + (H - DOOR_H) / 2, WALL_T / 2);
+    // userData.reveal names the face that lines the doorway (BoxGeometry order: +x -x +y -y +z -z)
+    for (const s of [-1, 1]) box(g, sideW, H, WALL_T, wm, s * (DOOR_W / 2 + sideW / 2), H / 2, WALL_T / 2).userData.reveal = s > 0 ? 1 : 0;
+    box(g, DOOR_W, H - DOOR_H, WALL_T, wm, 0, DOOR_H + (H - DOOR_H) / 2, WALL_T / 2).userData.reveal = 3;
     const prev = rooms[room.index - 1];
     const ps = lam(TRIM);
     const pz = WALL_T + 0.16;
     for (const s of [-1, 1]) {
-      box(g, 0.42, DOOR_H, 0.32, ps, s * (DOOR_W / 2 + 0.21), DOOR_H / 2, pz); box(g, 0.56, 0.24, 0.42, ps, s * (DOOR_W / 2 + 0.21), 0.12, pz);
-      box(g, 0.5, 0.14, 0.38, gold, s * (DOOR_W / 2 + 0.21), DOOR_H - 0.07, pz);
+      box(g, 0.42, DOOR_H, 0.32, ps, s * (DOOR_W / 2 + 0.21), DOOR_H / 2, pz).userData.portal = true; box(g, 0.56, 0.24, 0.42, ps, s * (DOOR_W / 2 + 0.21), 0.12, pz).userData.portal = true;
+      box(g, 0.5, 0.14, 0.38, gold, s * (DOOR_W / 2 + 0.21), DOOR_H - 0.07, pz).userData.portal = true;
     }
-    box(g, DOOR_W + 1.3, 0.5, 0.4, ps, 0, DOOR_H + 0.25, pz);
-    box(g, DOOR_W + 1.5, 0.08, 0.5, ps, 0, DOOR_H + 0.54, pz);
+    box(g, DOOR_W + 1.3, 0.5, 0.4, ps, 0, DOOR_H + 0.25, pz).userData.portal = true;
+    box(g, DOOR_W + 1.5, 0.08, 0.5, ps, 0, DOOR_H + 0.54, pz).userData.portal = true;
     const pedH = Math.min(0.8, (prev ? prev.K.h + (prev.K.rise ? 0.6 : 0) : 9) - (DOOR_H + 0.58) - 0.12);
     if (pedH > 0.2) { const sh = new THREE.Shape(); const hw = DOOR_W / 2 + 0.75; sh.moveTo(-hw, 0); sh.lineTo(hw, 0); sh.lineTo(0, pedH); sh.closePath();
       const ped = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.34, bevelEnabled: false }), ps); ped.position.set(0, DOOR_H + 0.58, pz - 0.17); g.add(ped); }
@@ -356,15 +357,16 @@ export function createGallery({ canvas, chapters, works, portrait, showreel, onF
     });
     const lm = new THREE.Mesh(new THREE.PlaneGeometry(DOOR_W + 1.1, (DOOR_W + 1.1) * 96 / 1024), bas(0xffffff, { map: label, transparent: true })); lm.position.set(0, DOOR_H + 0.25, pz + 0.205); g.add(lm);
     // the same doorway seen from inside this room
-    for (const s of [-1, 1]) box(g, 0.3, DOOR_H, 0.1, trim, s * (DOOR_W / 2 + 0.15), DOOR_H / 2, -0.05);
-    box(g, DOOR_W + 0.9, 0.34, 0.12, trim, 0, DOOR_H + 0.17, -0.06);
+    for (const s of [-1, 1]) box(g, 0.3, DOOR_H, 0.1, trim, s * (DOOR_W / 2 + 0.15), DOOR_H / 2, -0.05).userData.jamb = true;
+    box(g, DOOR_W + 0.9, 0.34, 0.12, trim, 0, DOOR_H + 0.17, -0.06).userData.jamb = true;
 
     if (room.index < rooms.length - 1) {                        // the far wall takes this room's colour, not the next one's
       const fz = -len + 0.004, mk = (w, h, x, y) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), wm); m.position.set(x, y, fz); g.add(m); };
       for (const s of [-1, 1]) mk(sideW, H, s * (DOOR_W / 2 + sideW / 2), H / 2);
       mk(DOOR_W, H - DOOR_H, 0, DOOR_H + (H - DOOR_H) / 2);
-      for (const s of [-1, 1]) box(g, 0.3, DOOR_H, 0.1, trim, s * (DOOR_W / 2 + 0.15), DOOR_H / 2, -len + 0.05);
-      box(g, DOOR_W + 0.9, 0.34, 0.12, trim, 0, DOOR_H + 0.17, -len + 0.06);
+      // these sit inside the next room's portal; a hair further out and up so no two faces share a plane and flicker
+      for (const s of [-1, 1]) box(g, 0.3, DOOR_H, 0.1, trim, s * (DOOR_W / 2 + 0.15 + 0.012), DOOR_H / 2 - 0.01, -len + 0.05);
+      box(g, DOOR_W + 0.9, 0.34, 0.12, trim, 0, DOOR_H + 0.17 + 0.012, -len + 0.06);
     }
     if (!dark && K.windows !== false) {
       const ww = 1.7, wh = Math.min(ww * 600 / 256, H - 1.3), wy = 0.75 + wh / 2;
@@ -529,6 +531,22 @@ export function createGallery({ canvas, chapters, works, portrait, showreel, onF
       const o = m.material, key = `${room.index}:${o.uuid}`;
       if (!litMats.has(key)) litMats.set(key, new THREE.MeshBasicMaterial({ color: o.color, map: o.map || null, side: o.side, fog: o.fog, lightMap: tex, lightMapIntensity: Math.PI * gain }));
       m.material = litMats.get(key);
+      // A dark room is exposed for its own lamps, so daylight spilling in from the bright hall next door
+      // bakes onto its doorway as blown-out noise. The door lining and inner frame take a flat tone instead.
+      if (room.K.dark && (m.userData.jamb || m.userData.reveal !== undefined)) {
+        const fk = `${room.index}:flat:${o.uuid}`;
+        if (!litMats.has(fk)) litMats.set(fk, new THREE.MeshBasicMaterial({ color: new THREE.Color(m.userData.jamb ? room.K.trim : room.K.wall).multiplyScalar(0.62), side: o.side, fog: o.fog }));
+        if (m.userData.jamb) m.material = litMats.get(fk);
+        else m.material = [0, 1, 2, 3, 4, 5].map((i) => (i === m.userData.reveal ? litMats.get(fk) : litMats.get(key)));
+      }
+      // its portal stands in the bright hall, so it is shaded by hand: each face a steady tone, as if lit from the front
+      if (room.K.dark && m.userData.portal) {
+        m.material = [0.86, 0.86, 1, 0.7, 1, 0.8].map((sh, i) => {
+          const pk = `${room.index}:portal:${o.uuid}:${i}`;
+          if (!litMats.has(pk)) litMats.set(pk, new THREE.MeshBasicMaterial({ color: o.color.clone().multiplyScalar(sh * 0.97), map: o.map || null, side: o.side, fog: o.fog }));
+          return litMats.get(pk);
+        });
+      }
     }
     for (const m of room.bake.fake) m.visible = false;
   }
