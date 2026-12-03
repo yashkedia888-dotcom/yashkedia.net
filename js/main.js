@@ -1,4 +1,4 @@
-import { CHAPTERS, WORKS as ALL, PROFILE, INFLUENCES, SELECTION, ALSO, SOUND } from './data.js?v=1796290826';
+import { CHAPTERS, WORKS as ALL, PROFILE, INFLUENCES, SELECTION, ALSO, SOUND } from './data.js?v=1796300516';
 const WORKS = ALL;
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -147,7 +147,7 @@ function buildIndex() {
     const w = WORKS[i], ch = chOf(w);
     if (ch.id !== last) {                                  // a quiet divider each time the room changes
       last = ch.id;
-      index.append(el('header', { className: 'band' }, [el('h2', { className: 'band-title', textContent: ch.title }), el('p', { className: 'band-style', textContent: ch.style })]));
+      index.append(el('header', { className: `band orn-${ch.room || 'none'}` }, [el('span', { className: 'band-num', textContent: ch.numeral || '' }), el('h2', { className: 'band-title', textContent: ch.title }), el('p', { className: 'band-style', textContent: ch.style })]));
       ul = el('ul', { className: 'plates' }); index.append(ul);
     }
     const media = el('img', { src: sized(w.type === 'video' ? w.poster : w.src, '_s'), alt: w.alt || `${w.title}${w.client ? `, ${w.client}` : ''}`, loading: 'lazy', width: w.w, height: w.h });
@@ -243,7 +243,7 @@ function ensureGallery() {
   if (galleryReady) return galleryReady;
   galleryReady = (async () => {
     const [{ createGallery }] = await Promise.all([
-      import('./gallery.js?v=1796290826'),
+      import('./gallery.js?v=1796300516'),
       ...['500 46px "Cinzel"', '500 16px "Garet"', '34px "Garet"'].map((f) => document.fonts.load(f)),
     ]);
     const hasRecap = await fetch('assets/recap/recap.mp4', { method: 'HEAD' }).then((r) => r.ok).catch(() => false);   // the cinema plays the recap film once it exists

@@ -100,8 +100,12 @@ function glassTex() {
 function rugTex(a, b) {
   return canvasTex(256, 512, (g, w, h) => {
     g.fillStyle = a; g.fillRect(0, 0, w, h); g.strokeStyle = b; g.lineWidth = 8; g.strokeRect(14, 14, w - 28, h - 28); g.lineWidth = 2; g.strokeRect(30, 30, w - 60, h - 60);
-    g.fillStyle = b; g.globalAlpha = 0.5; g.beginPath(); g.ellipse(w / 2, h / 2, w * 0.2, h * 0.24, 0, 0, 7); g.fill(); g.globalAlpha = 1;
-    g.fillStyle = a; g.beginPath(); g.ellipse(w / 2, h / 2, w * 0.12, h * 0.15, 0, 0, 7); g.fill();
+    const loz = (cx, cy, rx, ry) => { g.beginPath(); g.moveTo(cx, cy - ry); g.lineTo(cx + rx, cy); g.lineTo(cx, cy + ry); g.lineTo(cx - rx, cy); g.closePath(); g.fill(); };
+    g.fillStyle = b; g.globalAlpha = 0.5; loz(w / 2, h / 2, w * 0.26, h * 0.2); g.globalAlpha = 1;   // a lozenge medallion, not a ring
+    g.fillStyle = a; loz(w / 2, h / 2, w * 0.15, h * 0.115);
+    g.fillStyle = b; loz(w / 2, h / 2, w * 0.05, h * 0.04);
+    for (const [cx, cy] of [[48, 48], [w - 48, 48], [48, h - 48], [w - 48, h - 48]]) loz(cx, cy, 10, 10);
+    for (let x = 44; x < w - 40; x += 24) { loz(x, 22, 5, 5); loz(x, h - 22, 5, 5); }
   });
 }
 
@@ -297,7 +301,7 @@ export function createGallery({ canvas, chapters, works, portrait, showreel, onF
       const cq = new THREE.Group(); cq.position.set(0, H, mid); cq.rotation.x = Math.PI / 2; g.add(cq); moulding(cq, W * 0.82 + 0.5, Math.min(len - 2, 18) + 0.5, 0, 0, gold, 0.08, 0.06);
     } else if (K.ceil === 'rosette') {
       flat(null, K.trim);
-      for (let zc = -6; zc > -len + 4; zc -= 9) { const ro = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.06, 6, 40), gold); ro.rotation.x = Math.PI / 2; ro.position.set(0, H - 0.03, zc); g.add(ro); const r2 = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.04, 6, 32), trim); r2.rotation.x = Math.PI / 2; r2.position.set(0, H - 0.03, zc); g.add(r2); }
+      for (let zc = -6; zc > -len + 4; zc -= 9) { const ro = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.06, 4, 4), gold); ro.rotation.x = Math.PI / 2; ro.position.set(0, H - 0.03, zc); g.add(ro); const r2 = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.04, 4, 4), trim); r2.rotation.x = Math.PI / 2; r2.position.set(0, H - 0.03, zc); g.add(r2); }
       const cq = new THREE.Group(); cq.position.set(0, H, mid); cq.rotation.x = Math.PI / 2; g.add(cq); moulding(cq, W - 2.2, len - 2.4, 0, 0, trim, 0.1, 0.06);
     } else {
       flat(null, K.trim);
