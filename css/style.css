@@ -663,3 +663,4 @@ body.mode-gallery.is-dark .bar .console { color: inherit; }
   .enter .orn-button { display: none; }
   .viewer-nav { position: sticky; bottom: 0; background: inherit; padding-bottom: 6px; }
 }
+.hud-open[hidden] { display: none; }
