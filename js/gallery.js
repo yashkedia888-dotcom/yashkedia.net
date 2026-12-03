@@ -216,7 +216,7 @@ export function createGallery({ canvas, chapters, works, portrait, showreel, onF
   const box = (g, w, h, d, mat, x, y, zz, ry = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, zz); m.rotation.y = ry; g.add(m); return m; };
   const cyl = (g, r1, r2, h, mat, x, y, zz, seg = 20) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, seg), mat); m.position.set(x, y, zz); g.add(m); return m; };
   const disc = (g, w, h, mat, x, y, zz) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.rotation.x = -Math.PI / 2; m.position.set(x, y, zz); g.add(m); return m; };
-  const halo = (g, rgb, size, x, y, zz, op = 0.6) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), bas(0xffffff, { map: glow(rgb), transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); m.position.set(x, y, zz); g.add(m); tickers.push(() => m.quaternion.copy(camera.quaternion)); return m; };
+  const halo = (g, rgb, size, x, y, zz, op = 0.6) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), bas(0xffffff, { map: glow(rgb), transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); m.position.set(x, y, zz); m.userData.lamp = rgb; g.add(m); tickers.push(() => m.quaternion.copy(camera.quaternion)); return m; };
   // a rectangle of moulding on a wall (local x along the wall, y up, z into the room)
   const moulding = (q, w, h, cx, cy, mat, t = 0.05, d = 0.035) => {
     box(q, w, t, d, mat, cx, cy + h / 2, d / 2); box(q, w, t, d, mat, cx, cy - h / 2, d / 2);
@@ -230,7 +230,7 @@ export function createGallery({ canvas, chapters, works, portrait, showreel, onF
   });
 
   function chandelier(g, x, y, zz, drop) {
-    const c = new THREE.Group(); c.position.set(x, y, zz); g.add(c);
+    const c = new THREE.Group(); c.position.set(x, y, zz); c.userData.nobake = true; g.add(c);
     cyl(c, 0.012, 0.012, drop, gold, 0, drop / 2 + 0.5, 0, 6);
     cyl(c, 0.05, 0.11, 0.5, gold, 0, 0.25, 0, 12); cyl(c, 0.1, 0.03, 0.22, gold, 0, -0.1, 0, 12);
     const flame = bas(0xfff1cf, { fog: false });
@@ -267,10 +267,9 @@ export function createGallery({ canvas, chapters, works, portrait, showreel, onF
       const x = (d) => side * (W / 2 - d / 2);
       box(g, 0.06, 0.3, len, trim, x(0.06), 0.15, mid);                                   // skirting
       box(g, 0.05, 0.07, len, trim, x(0.05), 1.02, mid);                                  // dado rail
-      box(g, 0.05, 0.035, len, mould, x(0.05), H - 0.74, mid);                            // gilt line under the cornice
-      box(g, 0.12, 0.2, len, trim, x(0.12), H - 0.56, mid);
-      box(g, 0.24, 0.2, len, trim, x(0.24), H - 0.36, mid);
-      box(g, 0.4, 0.18, len, trim, x(0.4), H - 0.09, mid);
+      // a plain cornice, which gives way to the carved one from Blender when that arrives
+      [box(g, 0.05, 0.035, len, mould, x(0.05), H - 0.74, mid), box(g, 0.12, 0.2, len, trim, x(0.12), H - 0.56, mid),
+        box(g, 0.24, 0.2, len, trim, x(0.24), H - 0.36, mid), box(g, 0.4, 0.18, len, trim, x(0.4), H - 0.09, mid)].forEach((m) => { m.userData.plain = true; });
     }
     const rise = K.rise || 0, top = H + rise;
     const flat = (map, color) => { const m = disc(g, W, len, bas(color || 0xffffff, map ? { map } : {}), 0, H, mid); m.rotation.x = Math.PI / 2; return m; };
@@ -281,10 +280,10 @@ export function createGallery({ canvas, chapters, works, portrait, showreel, onF
       const tex = glass ? glassTex() : cofferTex('#f1ece1', '#d9d2c2', '#cbb27a');
       tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(glass ? 6 : 7, len / (glass ? 1.6 : 1.5));
       const v = new THREE.Mesh(new THREE.CylinderGeometry(W / 2, W / 2, len, 40, 1, true, Math.PI / 2, Math.PI), bas(0xffffff, { map: tex, side: THREE.BackSide, fog: !glass }));
-      v.rotation.x = Math.PI / 2; v.scale.z = rise / (W / 2); v.position.set(0, H, mid); g.add(v);
+      v.rotation.x = Math.PI / 2; v.scale.z = rise / (W / 2); v.position.set(0, H, mid); if (glass) v.userData.emit = 'glass'; else v.userData.vault = true; g.add(v);
       // the two ends of the vault
       const sh = new THREE.Shape(); sh.absellipse(0, 0, W / 2, rise, 0, Math.PI, false); sh.closePath();
-      for (const [zz, ry] of [[-0.02, Math.PI], [-len + 0.02, 0]]) { const e = new THREE.Mesh(new THREE.ShapeGeometry(sh, 32), glass ? bas(0xeaf3f2, { fog: false }) : bas(K.wall)); e.position.set(0, H, zz); e.rotation.y = ry; g.add(e); }
+      for (const [zz, ry] of [[-0.02, Math.PI], [-len + 0.02, 0]]) { const e = new THREE.Mesh(new THREE.ShapeGeometry(sh, 32), glass ? bas(0xeaf3f2, { fog: false }) : bas(K.wall)); e.position.set(0, H, zz); e.rotation.y = ry; if (glass) e.userData.emit = 'glass'; g.add(e); }
       if (K.ribs || glass) for (let zc = -1.5; zc > -len + 0.5; zc -= glass ? 3.2 : 6.4) {
         const rib = new THREE.Mesh(new THREE.TorusGeometry(W / 2 - 0.06, glass ? 0.07 : 0.2, 6, 40, Math.PI), glass ? lam(0x7d8f6c) : trim);
         rib.scale.y = rise / (W / 2); rib.position.set(0, H, zc); g.add(rib);
@@ -362,7 +361,7 @@ export function createGallery({ canvas, chapters, works, portrait, showreel, onF
       const ww = 1.7, wh = Math.min(ww * 600 / 256, H - 1.3), wy = 0.75 + wh / 2;
       for (const s of [-1, 1]) for (const [zz, ry] of [[-0.012, Math.PI], [-len + 0.012, 0]]) {
         const m = new THREE.Mesh(new THREE.PlaneGeometry(ww, wh), bas(0xffffff, { map: winTex, transparent: true, fog: false }));
-        m.position.set(s * (DOOR_W / 2 + sideW / 2 + 0.1), wy, zz); m.rotation.y = ry; g.add(m);
+        m.position.set(s * (DOOR_W / 2 + sideW / 2 + 0.1), wy, zz); m.rotation.y = ry; m.userData.emit = 'win'; g.add(m);
         const lz = zz > -1 ? -2.6 : -len + 2.6;
         disc(g, 3.2, 6.5, bas(0xffffff, { map: glow('255,236,196'), transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending }), s * (DOOR_W / 2 + sideW / 2 + 0.2), 0.012, lz);
       }
@@ -402,11 +401,10 @@ export function createGallery({ canvas, chapters, works, portrait, showreel, onF
           if (edge - gapTo > 0.7 && K.gap === 'sconce') {     // a bracket of candles
             box(q, 0.1, 0.5, 0.06, gold, px, 2.5, 0.03); box(q, 0.5, 0.03, 0.03, gold, px, 2.42, 0.14);
             for (const o of [-0.22, 0.22]) { cyl(q, 0.016, 0.016, 0.2, lam(0xf6f0e2), px + o, 2.54, 0.14, 6); const f = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), bas(0xfff1cf, { fog: false })); f.position.set(px + o, 2.67, 0.14); q.add(f); }
-            const hm = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.4), bas(0xffffff, { map: glow('255,196,120'), transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending })); hm.position.set(px, 2.7, 0.012); q.add(hm);
+            const hm = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.4), bas(0xffffff, { map: glow('255,196,120'), transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending })); hm.position.set(px, 2.7, 0.012); hm.userData.lamp = 'sconce'; q.add(hm);
           } else if (edge - gapTo > 0.7 && !K.ribs) {
-            box(q, 0.36, H - 0.84, 0.07, trim, px, (H - 0.84) / 2, 0.035);
-            box(q, 0.48, 0.3, 0.11, trim, px, 0.15, 0.055);
-            box(q, 0.48, 0.24, 0.11, mould, px, H - 0.96, 0.055);
+            [box(q, 0.36, H - 0.84, 0.07, trim, px, (H - 0.84) / 2, 0.035), box(q, 0.48, 0.3, 0.11, trim, px, 0.15, 0.055),
+              box(q, 0.48, 0.24, 0.11, mould, px, H - 0.96, 0.055)].forEach((m) => { m.userData.plain = true; });      // plain pilaster, replaced by a carved column
           }
         });
       }
@@ -416,7 +414,7 @@ export function createGallery({ canvas, chapters, works, portrait, showreel, onF
     for (const s of room.slots) {
       const q = wallGroup(s.side, s.dz);
       const pool = new THREE.Mesh(new THREE.PlaneGeometry(s.w + 2.0, s.h + 2.0), bas(0xffffff, { map: glow(K.glow), transparent: true, opacity: dim ? 0.5 : 0, depthWrite: false }));
-      pool.position.set(0, s.cy, 0.006); pool.renderOrder = -1; q.add(pool);
+      pool.position.set(0, s.cy, 0.006); pool.renderOrder = -1; pool.userData.pool = true; q.add(pool);
       const poolBase = dim ? 0.5 : 0;
       const photo = K.name === 'darkroom', rim = 0.075, mat = photo ? 0.11 : 0;
       { const sd = new THREE.Mesh(new THREE.PlaneGeometry(s.w + 1.1, s.h + 1.1), shadowMat(0.3)); sd.position.set(0.05, s.cy - 0.12, 0.004); q.add(sd); }
@@ -441,7 +439,7 @@ export function createGallery({ canvas, chapters, works, portrait, showreel, onF
     if (theater) {
       const sw = Math.min(8.6, W - 2.4), shh = sw * 9 / 16;
       const screen = new THREE.Mesh(new THREE.PlaneGeometry(sw, shh), bas(0x111111)); screen.position.set(0, 0.9 + shh / 2, -len + 0.2); g.add(screen);
-      room.screen = screen;
+      room.screen = screen; screen.userData.index = -2;
       const fq = new THREE.Group(); fq.position.set(0, 0, -len + 0.14); g.add(fq); moulding(fq, sw + 0.3, shh + 0.3, 0, 0.9 + shh / 2, gold, 0.12, 0.06);
       const seat = lam(0x7a1a20);
       for (let r = 0; r < 3; r++) for (let i = -3; i <= 3; i++) { if (i === 0) continue; const x = i * 0.85 + Math.sign(i) * 0.5, zz = -5 - r * 1.5; box(g, 0.7, 0.42, 0.7, seat, x, 0.3, zz); box(g, 0.7, 0.7, 0.14, seat, x, 0.72, zz + 0.32); }
@@ -457,12 +455,122 @@ export function createGallery({ canvas, chapters, works, portrait, showreel, onF
   // closing wall of the last room
   { const r = rooms[rooms.length - 1]; const m = new THREE.Mesh(new THREE.PlaneGeometry(r.K.w, r.K.h), bas(r.K.wall)); m.position.set(0, r.K.h / 2, -r.len); r.group.add(m); }
 
+  // ── Baked light ────────────────────────────────────────────────
+  // The light in each room is computed offline in Blender (tools/bake_lightmaps.py) and saved as one
+  // image per room. Every flat surface gets its own patch of that image; the patches are laid out here,
+  // by the same code at bake time and at view time, so the two always agree. If the rooms change (a piece
+  // is added, a wall moves) the layout's fingerprint changes and that room simply falls back to the
+  // painted light until it is baked again.
+  const LM = 2048;
+  for (const room of rooms) {
+    const bake = [], fake = [], occ = [], emit = [], lamps = [], plain = [];
+    room.group.updateMatrixWorld(true);
+    room.group.traverse((m) => {
+      if (!m.isMesh) return;
+      let skip = false; for (let p = m; p && p !== room.group; p = p.parent) if (p.userData.nobake) skip = true;
+      const mat = m.material, t = m.geometry.type;
+      if (m.userData.plain) { plain.push(m); return; }
+      if (m.userData.lamp) { lamps.push(m); if (!m.userData.lamp.includes(',')) fake.push(m); return; }
+      if (m.userData.emit) { emit.push(m); return; }
+      if (skip || m.userData.pool) return;
+      if (m.userData.index !== undefined) { occ.push(m); return; }
+      if (mat.blending === THREE.AdditiveBlending || (mat.transparent && mat.depthWrite === false)) { fake.push(m); return; }   // painted sheen, glow and shadow
+      if (mat.transparent) return;
+      if (t === 'BoxGeometry' || t === 'PlaneGeometry' || m.userData.vault) bake.push(m); else occ.push(m);
+    });
+    const isl = [];
+    for (const m of bake) {
+      const g = m.geometry.parameters;
+      if (m.geometry.type === 'PlaneGeometry') isl.push({ m, f: 0, w: g.width, h: g.height });
+      else if (m.geometry.type === 'BoxGeometry') [[g.depth, g.height], [g.depth, g.height], [g.width, g.depth], [g.width, g.depth], [g.width, g.height], [g.width, g.height]].forEach(([w, h], f) => isl.push({ m, f, w, h }));
+      else isl.push({ m, f: 0, w: Math.PI * Math.sqrt((g.radiusTop ** 2 + (g.radiusTop * m.scale.z) ** 2) / 2), h: g.height });
+    }
+    const order = isl.map((_, i) => i).sort((a, b) => isl[b].h - isl[a].h || a - b);
+    let D = 84;
+    for (let tries = 0; tries < 80; tries++, D *= 0.95) {
+      let x = 0, y = 0, rowH = 0, ok = true;
+      for (const i of order) {
+        const it = isl[i], pw = Math.max(2, Math.ceil(it.w * D)) + 4, ph = Math.max(2, Math.ceil(it.h * D)) + 4;
+        if (pw > LM) { ok = false; break; }
+        if (x + pw > LM) { x = 0; y += rowH; rowH = 0; }
+        if (y + ph > LM) { ok = false; break; }
+        it.x = x; it.y = y; it.pw = pw; it.ph = ph; x += pw; rowH = Math.max(rowH, ph);
+      }
+      if (ok) break;
+    }
+    const byMesh = new Map(); for (const it of isl) { if (!byMesh.has(it.m)) byMesh.set(it.m, []); byMesh.get(it.m)[it.f] = it; }
+    for (const [m, list] of byMesh) {
+      const uv = m.geometry.attributes.uv, out = new Float32Array(uv.count * 2), boxy = m.geometry.type === 'BoxGeometry';
+      for (let i = 0; i < uv.count; i++) {
+        const it = list[boxy ? Math.floor(i / 4) : 0];
+        out[i * 2] = (it.x + 2.5 + uv.getX(i) * (it.pw - 5)) / LM;
+        out[i * 2 + 1] = 1 - (it.y + 2.5 + (1 - uv.getY(i)) * (it.ph - 5)) / LM;
+      }
+      m.geometry.setAttribute('uv1', new THREE.BufferAttribute(out, 2));
+    }
+    room.bake = { bake, fake, occ, emit, lamps, plain, hash: [isl.length, D.toFixed(4), room.len.toFixed(3), room.K.w, room.K.h, room.K.name].join(':') };
+  }
+  const baking = /[?&]bake\b/.test(location.search);
+  if (baking) window.__bake = { THREE, scene, rooms };
+  const litMats = new Map();
+  function applyBake(room, tex, gain) {
+    tex.colorSpace = THREE.SRGBColorSpace; tex.channel = 1; tex.flipY = false;   // Blender reads the layout upside down from the browser
+     tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter;
+    for (const m of room.bake.bake) {
+      const o = m.material, key = `${room.index}:${o.uuid}`;
+      if (!litMats.has(key)) litMats.set(key, new THREE.MeshBasicMaterial({ color: o.color, map: o.map || null, side: o.side, fog: o.fog, lightMap: tex, lightMapIntensity: Math.PI * gain }));
+      m.material = litMats.get(key);
+    }
+    for (const m of room.bake.fake) m.visible = false;
+  }
+  if (!baking) fetch('assets/bake/manifest.json').then((r) => (r.ok ? r.json() : null)).then((man) => {
+    if (!man) return;
+    rooms.forEach((room) => {
+      const e = man.rooms[room.index]; if (!e || e.hash !== room.bake.hash) return;
+      loader.load(e.file, (tex) => applyBake(room, tex, e.gain || 1));
+      if (e.orn) { room.orn = e.orn; if (curRoom && Math.abs(curRoom.index - room.index) <= 1) carve(room); }
+    });
+  }).catch(() => {});
+
+  // ── Carving ────────────────────────────────────────────────────
+  // The cornices, columns, shells and scrolls are modelled in Blender (tools/ornaments.py), one file per
+  // room, fetched as you come near. Gilt is shaded with a painted ball of gold, so it glints as you pass.
+  const ball = (stops, hot) => canvasTex(256, 256, (g, w, h) => {
+    const r = g.createRadialGradient(w * 0.4, h * 0.3, 2, w / 2, h / 2, w * 0.52);
+    stops.forEach(([o, c]) => r.addColorStop(o, c)); g.fillStyle = stops[stops.length - 1][1]; g.fillRect(0, 0, w, h); g.fillStyle = r; g.fillRect(0, 0, w, h);
+    if (hot) { const s = g.createRadialGradient(w * 0.36, h * 0.26, 0, w * 0.36, h * 0.26, w * 0.16); s.addColorStop(0, hot); s.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = s; g.fillRect(0, 0, w, h); }
+  });
+  const giltBall = ball([[0, '#fff0b8'], [0.22, '#e6bd62'], [0.55, '#b48a3c'], [0.82, '#7a5620'], [1, '#4a3212']], 'rgba(255,252,230,.95)');
+  const plasterBall = ball([[0, '#ffffff'], [0.45, '#f1f1f1'], [0.8, '#cfcfcf'], [1, '#a9a9a9']]);
+  let gltfReady = null;
+  const gltf = () => (gltfReady ||= Promise.all([
+    import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js'),
+    import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/DRACOLoader.js'),
+  ]).then(([a, b]) => { const l = new a.GLTFLoader(); l.setDRACOLoader(new b.DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/')); return l; }));
+  function carve(room) {
+    if (!room.orn || room.carved) return; room.carved = true;
+    const K = room.K, lvl = K.dark ? 0.5 : K.dim ? 0.8 : 1;
+    const tone = (hex, k) => new THREE.Color(hex).multiplyScalar(k);
+    const mats = {
+      G: new THREE.MeshMatcapMaterial({ matcap: giltBall, color: tone('#ffffff', lvl), side: THREE.DoubleSide }),
+      W: new THREE.MeshMatcapMaterial({ matcap: plasterBall, color: tone(K.trim, lvl), side: THREE.DoubleSide }),
+      D: new THREE.MeshBasicMaterial({ color: tone('#5a3c22', lvl), side: THREE.DoubleSide }),
+      L: new THREE.MeshBasicMaterial({ color: tone('#d9b98a', lvl), side: THREE.DoubleSide }),
+    };
+    gltf().then((l) => l.load(room.orn, (res) => {
+      res.scene.traverse((m) => { if (m.isMesh) m.material = mats[m.name.split('_').pop()[0]] || mats.W; });
+      res.scene.position.z = -room.z0; room.group.add(res.scene);
+      for (const m of room.bake.plain) m.visible = false;
+    }, undefined, () => { room.carved = false; })).catch(() => { room.carved = false; });
+  }
+
   // ── Textures arrive as you approach a room ─────────────────────
   const mid = (src) => (/^assets\/(?!_)/.test(src || '') && /\.jpe?g$/i.test(src) ? src.replace(/^assets\//, 'assets/_m/') : src);
   // stepping up to a still swaps in the full-resolution file
   const sharpen = (p) => { if (p.hi || p.vid) return; p.hi = true; loader.load(p.work.src, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; p.face.material.map = t; p.face.material.needsUpdate = true; }); };
   let firstBatch = 0, firstDone = 0, primed = false;
   function ensureLoaded(cur) {
+    for (const r of rooms) if (Math.abs(r.index - cur.index) <= 1) carve(r);
     for (const p of pieces) {
       if (p.loaded || Math.abs(p.room.index - cur.index) > 1) continue;
       p.loaded = true;
