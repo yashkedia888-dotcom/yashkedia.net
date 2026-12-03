@@ -1,4 +1,4 @@
-import { CHAPTERS, WORKS as ALL, PROFILE, INFLUENCES, SELECTION, ALSO, SOUND } from './data.js?v=1796317259';
+import { CHAPTERS, WORKS as ALL, PROFILE, INFLUENCES, SELECTION, ALSO, SOUND } from './data.js?v=1796317443';
 const WORKS = ALL;
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -247,7 +247,7 @@ function ensureGallery() {
   if (galleryReady) return galleryReady;
   galleryReady = (async () => {
     const [{ createGallery }] = await Promise.all([
-      import('./gallery.js?v=1796317259'),
+      import('./gallery.js?v=1796317443'),
       ...['500 46px "Cinzel"', '500 16px "Garet"', '34px "Garet"'].map((f) => document.fonts.load(f)),
     ]);
     const hasRecap = await fetch('assets/recap/recap.mp4', { method: 'HEAD' }).then((r) => r.ok).catch(() => false);   // the cinema plays the recap film once it exists
@@ -423,3 +423,34 @@ window.addEventListener('keydown', (e) => {
 // The site always opens on the House; the Index is one click away. Only a browser that
 // cannot draw the house at all starts on the Index.
 if (canWebGL) setMode('gallery'); else { setProgress(1); setMode('list', null); }
+
+// ── Header slider: a gold thumb glides under the hovered item and settles on the active view ──
+(() => {
+  const bar = document.querySelector('.console');
+  if (!bar) return;
+  const thumb = document.createElement('span');
+  thumb.className = 'thumb'; thumb.setAttribute('aria-hidden', 'true');
+  bar.prepend(thumb); bar.classList.add('has-thumb');
+  const items = () => [...bar.querySelectorAll('.toggle button, .links a, .sound-btn')];
+  const active = () => bar.querySelector('.toggle button[aria-pressed="true"]') || items()[0];
+  let cur = null;
+  const go = (t) => {
+    if (!t) return;
+    const r = t.getBoundingClientRect(), b = bar.getBoundingClientRect();
+    bar.style.setProperty('--thumb-x', `${r.left - b.left}px`);
+    bar.style.setProperty('--thumb-w', `${r.width}px`);
+    items().forEach((x) => x.toggleAttribute('data-thumb', false));
+    t.setAttribute('data-thumb', 'on');
+    if (t !== cur) { thumb.classList.remove('is-moving'); void thumb.offsetWidth; thumb.classList.add('is-moving'); }
+    cur = t;
+  };
+  bar.addEventListener('pointerover', (e) => { const t = e.target.closest('.toggle button, .links a, .sound-btn'); if (t) go(t); });
+  bar.addEventListener('focusin', (e) => { const t = e.target.closest('.toggle button, .links a, .sound-btn'); if (t) go(t); });
+  bar.addEventListener('pointerleave', () => go(active()));
+  bar.addEventListener('focusout', () => setTimeout(() => { if (!bar.contains(document.activeElement)) go(active()); }));
+  new MutationObserver(() => go(active())).observe(bar, { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
+  new ResizeObserver(() => go(cur && bar.matches(':hover') ? cur : active())).observe(bar);
+  document.fonts?.ready.then(() => go(active()));
+  go(active());
+})();
+document.querySelector('.console .thumb')?.insertAdjacentHTML('beforeend', '<i class="dia" style="left:auto;right:7px"></i>');
