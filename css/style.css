@@ -311,7 +311,9 @@ body.mode-gallery.is-dark .rail i { background: #f4f1ea; }
   .lute { width: 36px; height: 36px; } .lute svg { width: 21px; height: 21px; }
   .toggle { margin: 0 20px; padding: 3px; }
   .toggle button { padding: 8px 9px 7px; font-size: 11.5px; letter-spacing: .1em; gap: 6px; }
-  .toggle button svg { width: 14px; height: 14px; }
+  .toggle button svg { display: none; }
+  .bar { gap: 8px; }
+  .mark { font-size: 14px; }
   .toggle .orn-l, .toggle .orn-r { width: 20px; height: 55px; }
   .bar { gap: 12px; }
   .rooms button span { display: none; }
