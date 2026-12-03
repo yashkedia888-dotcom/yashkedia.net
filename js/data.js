@@ -312,8 +312,6 @@ export const WORKS = [
 // A YouTube playlist plays full tracks without a login: { label: 'Clams Casino × Rocky', kind: 'youtube', id: '<the list= part of the playlist link>' }
 export const SOUND = [
   { label: 'Portfolio Bangers', kind: 'youtube', id: 'PLGzVYwFq4Wwc' },
-  { label: 'LONG.LIVE.A$AP', kind: 'album', id: '5WHY4T7LcWAJPb1ddChotC' },
-  { label: 'LIVE.LOVE.A$AP', kind: 'album', id: '4l6EPpP9hjQrLb8qNB9eC5' },
 ];
 
 export const PROFILE = {
