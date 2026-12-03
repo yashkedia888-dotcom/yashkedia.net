@@ -8,7 +8,7 @@
 <link rel="preload" href="assets/fonts/Garet-Regular.otf" as="font" type="font/otf" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mrs+Saint+Delafield&text=Yash%20Kedia&display=swap">
-<link rel="stylesheet" href="css/style.css?v=1796300516">
+<link rel="stylesheet" href="css/style.css?v=1796311958">
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
 </script>
@@ -26,16 +26,18 @@
 
 <header class="bar">
   <a class="mark" href="#top" data-go="gallery" aria-label="Yash Kedia, start">Yash Kedia</a>
-  <div class="toggle" role="group" aria-label="View">
+  <div class="console">
     <svg class="orn orn-top" viewBox="0 0 64 18" aria-hidden="true"><path class="ln" d="M5 16.500L32 3l27 13.500z"/><path d="M32 7.500l4.200 3.800-4.200 3.800-4.200-3.800zM1 14h5v4H1zM58 14h5v4h-5zM29.500 0h5v3.500h-5z"/></svg><svg class="orn orn-l" viewBox="0 0 26 72" aria-hidden="true"><path class="ln" d="M24 6H14v40h10M14 26H6"/><path d="M14 20l6 6-6 6-6-6zM14 49l4.500 6-4.500 6-4.500-6zM14 63l2.600 3.500-2.600 3.500-2.600-3.500zM2 23h5v6H2z"/></svg><svg class="orn orn-r" viewBox="0 0 26 72" aria-hidden="true"><path class="ln" d="M24 6H14v40h10M14 26H6"/><path d="M14 20l6 6-6 6-6-6zM14 49l4.500 6-4.500 6-4.500-6zM14 63l2.600 3.500-2.600 3.500-2.600-3.500zM2 23h5v6H2z"/></svg>
-    <button type="button" data-mode="gallery" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14v14H3zM6.200 6.200h7.600v7.600H6.200z"/></svg>Gallery</button>
-    <button type="button" data-mode="list" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h5.5v5.5H3zM11.5 3H17v5.5h-5.5zM3 11.5h5.5V17H3zM11.5 11.5H17V17h-5.5z"/></svg>Index</button>
-  </div>
-  <nav class="links" aria-label="Sections">
-    <a href="#info" data-go="list">Info</a>
-    <a href="#contact" data-go="list">Contact</a>
-  </nav>
+    <div class="toggle" role="group" aria-label="View">
+      <button type="button" data-mode="gallery" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14v14H3zM6.200 6.200h7.600v7.600H6.200z"/></svg>Gallery</button>
+      <button type="button" data-mode="list" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h5.5v5.5H3zM11.5 3H17v5.5h-5.5zM3 11.5h5.5V17H3zM11.5 11.5H17V17h-5.5z"/></svg>Index</button>
+    </div>
+    <nav class="links" aria-label="Sections">
+      <a href="#info" data-go="list"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 5.500C8 4 5 3.600 2.500 4v11.500c2.500-.4 5.500 0 7.500 1.500 2-1.500 5-1.900 7.500-1.500V4C15 3.600 12 4 10 5.500zM10 5.500V17M4.800 7.500c1.300 0 2.500.3 3.400.8M4.800 10.500c1.300 0 2.500.3 3.400.8M15.200 7.500c-1.300 0-2.500.3-3.400.8M15.200 10.500c-1.300 0-2.500.3-3.400.8"/></svg>Info</a>
+      <a href="#contact" data-go="list"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.500 5h15v10.500h-15zM2.500 5l7.500 6 7.500-6M10 11a2.200 2.200 0 1 0 0 4.400A2.200 2.200 0 1 0 10 11z"/></svg>Contact</a>
+    </nav>
   <button class="sound-btn" id="sound-btn" type="button" aria-expanded="false" aria-controls="sound">Sound</button>
+  </div>
 </header>
 
 <div class="nudge" id="sound-nudge" hidden role="status">
@@ -135,6 +137,6 @@
 </aside>
 
 <div class="grain" aria-hidden="true"></div>
-<script type="module" src="js/main.js?v=1796300516"></script>
+<script type="module" src="js/main.js?v=1796311958"></script>
 </body>
 </html>
