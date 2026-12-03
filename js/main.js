@@ -313,7 +313,10 @@ window.addEventListener('keydown', (e) => {
 {
   const panel = $('#sound'), btn = $('#sound-btn'), also = $('#sound-tabs');
   const list = SOUND.find((t) => t.kind === 'youtube'), albums = SOUND.filter((t) => t.kind !== 'youtube');
-  btn.replaceChildren(el('span', { className: 'eq' }, [el('i'), el('i'), el('i')]), el('span', { id: 'sound-label', textContent: 'Sound' }));
+  // the Sound button is a lute in a gilt medallion: the house's own music player
+  const lute = el('span', { className: 'lute' });
+  lute.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(38 12 12)"><path d="M12 22.5c-4.2 0-6.6-2.8-6.6-6.1 0-3.4 3.1-5 4.7-8.6h3.8c1.6 3.6 4.7 5.2 4.7 8.6 0 3.3-2.400 6.100-6.600 6.100z"/><path d="M10.500 7.800V3.600h3v4.200M10.500 3.600 6.800 1.700 7.900.2l5.600 3.400"/><circle cx="12" cy="14.600" r="2"/><path d="M9.300 19h5.400M11.300 3.800V19M12.700 3.800V19"/></g></svg><i></i><i></i>';
+  btn.replaceChildren(lute, el('span', { id: 'sound-label', textContent: 'Sound' }));
   $('#deck-name').replaceChildren(list ? list.label : 'Sound');
   let player = null, ready = false, shuffled = false, wantPlay = false;
   const setState = (playing, text) => {
