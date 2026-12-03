@@ -12,23 +12,23 @@ const DOOR_W = 2.8, DOOR_H = 3.7, WALL_T = 0.5;
 const INK = '#141413';
 const GOLD = 0xb8924a, TRIM = '#f3eee3';
 
-const BASE = { w: 11, h: 6.2, trim: TRIM, floor: 'parquet', ceil: 'fresco', mould: 'gold', gap: 'pilaster', fog: '#ebe6da', glow: '255,240,214', text: INK };
+const BASE = { w: 11, h: 6.2, trim: TRIM, metal: 'silver', carve: 'white', floor: 'parquet', ceil: 'fresco', mould: 'gold', gap: 'pilaster', fog: '#ebe6da', glow: '255,240,214', text: INK };
 // Each room is the same house in a different mood, after the references:
 const KINDS = {
   // pale blue salon under a painted sky
-  observatory: { ...BASE, wall: '#bccbd1', fog: '#dfe5e6', sky: ['#7fa6c4', '#e9dcc6'], bench: 0x2f4a5c },
+  observatory: { ...BASE, metal: 'silver', carve: 'white', wall: '#bccbd1', fog: '#dfe5e6', sky: ['#7fa6c4', '#e9dcc6'], bench: 0x2f4a5c },
   // white stucco hall: barrel vault in relief, black and white marble, urns
-  salon:       { ...BASE, h: 4.7, rise: 2.5, wall: '#ece7dc', ceil: 'vault', mould: 'white', floor: 'chequer', extras: 'urns', fog: '#efebe2', bench: 0x6e1f24 },
+  salon:       { ...BASE, metal: 'ivory', carve: 'white', h: 4.7, rise: 2.5, wall: '#ece7dc', ceil: 'vault', mould: 'white', floor: 'chequer', extras: 'urns', fog: '#efebe2', bench: 0x6e1f24 },
   // mint cabinet of mirrors with a dark painted ceiling
-  terminal:    { ...BASE, w: 10, h: 5.4, wall: '#b4cbb1', ceil: 'painted', floor: 'darkparquet', rug: ['#2f4a3a', '#d9c9a3'], fog: '#d5dfd0', sky: ['#22383a', '#5d7f78'], bench: 0x2f4a3a },
+  terminal:    { ...BASE, metal: 'silver', carve: 'silver', w: 10, h: 5.4, wall: '#b4cbb1', ceil: 'painted', floor: 'darkparquet', rug: ['#2f4a3a', '#d9c9a3'], fog: '#d5dfd0', sky: ['#22383a', '#5d7f78'], bench: 0x2f4a3a },
   // a small pink drawing room: lower ceiling, a rug, a rosette
-  living:      { ...BASE, w: 9.4, h: 4.6, wall: '#e2c4ba', ceil: 'rosette', rug: ['#8a4a4a', '#ecdcc8'], fog: '#eedfd8', bench: 0x8a4a4a },
+  living:      { ...BASE, metal: 'champagne', carve: 'white', w: 9.4, h: 4.6, wall: '#e2c4ba', ceil: 'rosette', rug: ['#8a4a4a', '#ecdcc8'], fog: '#eedfd8', bench: 0x8a4a4a },
   // walnut and amber: a dim panelled room lit by sconces, red carpet
-  billiards:   { ...BASE, w: 10, h: 5.0, wall: '#6a4526', trim: '#3d2614', ceil: 'coffer', ceilColor: '#2e1c0f', floor: 'carpet', gap: 'sconce', windows: false, dim: true, fog: '#3a2414', glow: '255,206,140', bench: 0x7a1a20 },
+  billiards:   { ...BASE, metal: 'champagne', carve: 'champagne', w: 10, h: 5.0, wall: '#6a4526', trim: '#3d2614', ceil: 'coffer', ceilColor: '#2e1c0f', floor: 'carpet', gap: 'sconce', windows: false, dim: true, fog: '#3a2414', glow: '255,206,140', bench: 0x7a1a20 },
   // a conservatory: sage ironwork, glass roof, terracotta, plants
-  courtyard:   { ...BASE, h: 4.2, rise: 3.0, wall: '#c9d4b8', trim: '#eef0e2', ceil: 'glass', mould: 'white', floor: 'terracotta', extras: 'plants', fog: '#e6efe0', bench: 0x4a6a3a },
+  courtyard:   { ...BASE, metal: 'ivory', carve: 'white', h: 4.2, rise: 3.0, wall: '#c9d4b8', trim: '#eef0e2', ceil: 'glass', mould: 'white', floor: 'terracotta', extras: 'plants', fog: '#e6efe0', bench: 0x4a6a3a },
   // the long gallery: arches marching away under a vault, skylights
-  darkroom:    { ...BASE, h: 4.9, rise: 2.0, wall: '#d6d2c6', ceil: 'vault', ribs: true, fog: '#e6e2d8', bench: 0x2a2a2c },
+  darkroom:    { ...BASE, metal: 'silver', carve: 'white', h: 4.9, rise: 2.0, wall: '#d6d2c6', ceil: 'vault', ribs: true, fog: '#e6e2d8', bench: 0x2a2a2c },
   theater:     { ...BASE, w: 12, h: 6.0, wall: '#3a1216', trim: '#4a181d', floor: '#1a0a0c', fog: '#12070a', glow: '216,58,52', text: '#f3f0ea', dark: true },
 };
 
@@ -167,7 +167,11 @@ export function createGallery({ canvas, chapters, works, portrait, showreel, onF
   const glowCache = {};
   const glow = (rgb) => (glowCache[rgb] ||= glowTex(rgb));
   const BLANK = 0xd9d4c8;                                    // what a piece shows before its image arrives
-  const gold = lam(GOLD, { emissive: 0x3a2a08 });
+  // the metal of frames, chandeliers and fittings: muted, a different one by hall, never bright gilt
+  const METALS = { silver: [0xb3b6b8, 0x1b1c1d], ivory: [0xe4ddcd, 0x26241f], champagne: [0xc2ae88, 0x2a2316], gold: [GOLD, 0x3a2a08] };
+  const metalCache = {};
+  const metalMat = (k) => (metalCache[k] ||= lam((METALS[k] || METALS.silver)[0], { emissive: (METALS[k] || METALS.silver)[1] }));
+  const gold = metalMat('silver');
   const winTex = windowTex();
   const mirrorMap = canvasTex(64, 256, (g, w, h) => { const v = g.createLinearGradient(0, 0, w, h); v.addColorStop(0, '#dfe8e6'); v.addColorStop(0.45, '#f6faf8'); v.addColorStop(0.55, '#c9d6d3'); v.addColorStop(1, '#e9f0ee'); g.fillStyle = v; g.fillRect(0, 0, w, h); });
   const shadowMat = (op) => bas(0x000000, { map: glow('0,0,0'), transparent: true, opacity: op, depthWrite: false });
@@ -257,6 +261,7 @@ export function createGallery({ canvas, chapters, works, portrait, showreel, onF
     const W = K.w, H = K.h, mid = -len / 2;
     const dark = !!K.dark, dim = !!K.dim;
     const wallMap = plasterTex(K.wall, dark || dim);
+    const gold = metalMat(K.metal);
     const mould = K.mould === 'white' ? lam(K.trim) : gold;
     const trim = lam(K.trim);
     const theater = ch.room === 'theater';
@@ -546,6 +551,9 @@ export function createGallery({ canvas, chapters, works, portrait, showreel, onF
   });
   const giltBall = ball([[0, '#fff0b8'], [0.22, '#e6bd62'], [0.55, '#b48a3c'], [0.82, '#7a5620'], [1, '#4a3212']], 'rgba(255,252,230,.95)');
   const plasterBall = ball([[0, '#ffffff'], [0.45, '#f1f1f1'], [0.8, '#cfcfcf'], [1, '#a9a9a9']]);
+  const silverBall = ball([[0, '#ffffff'], [0.25, '#e3e5e6'], [0.6, '#a9adb0'], [0.85, '#6f7376'], [1, '#4c4f52']], 'rgba(255,255,255,.9)');
+  const champagneBall = ball([[0, '#fbf3df'], [0.3, '#e2d3b0'], [0.62, '#b9a57c'], [0.86, '#857352'], [1, '#5e513a']], 'rgba(255,250,236,.85)');
+  const carveMat = { white: [plasterBall, '#f5f1e8'], silver: [silverBall, '#ffffff'], champagne: [champagneBall, '#ffffff'], gold: [giltBall, '#ffffff'] };
   let gltfReady = null;
   const gltf = () => (gltfReady ||= Promise.all([
     import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js'),
@@ -556,7 +564,7 @@ export function createGallery({ canvas, chapters, works, portrait, showreel, onF
     const K = room.K, lvl = K.dark ? 0.5 : K.dim ? 0.8 : 1;
     const tone = (hex, k) => new THREE.Color(hex).multiplyScalar(k);
     const mats = {
-      G: new THREE.MeshMatcapMaterial({ matcap: giltBall, color: tone('#ffffff', lvl), side: THREE.DoubleSide }),
+      G: new THREE.MeshMatcapMaterial({ matcap: (carveMat[K.carve] || carveMat.white)[0], color: tone((carveMat[K.carve] || carveMat.white)[1], lvl), side: THREE.DoubleSide }),
       W: new THREE.MeshMatcapMaterial({ matcap: plasterBall, color: tone(K.trim, lvl), side: THREE.DoubleSide }),
       D: new THREE.MeshBasicMaterial({ color: tone('#5a3c22', lvl), side: THREE.DoubleSide }),
       L: new THREE.MeshBasicMaterial({ color: tone('#d9b98a', lvl), side: THREE.DoubleSide }),

@@ -1,4 +1,4 @@
-import { CHAPTERS, WORKS as ALL, PROFILE, INFLUENCES, SELECTION, ALSO, SOUND } from './data.js?v=1796311958';
+import { CHAPTERS, WORKS as ALL, PROFILE, INFLUENCES, SELECTION, ALSO, SOUND } from './data.js?v=1796314331';
 const WORKS = ALL;
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -27,11 +27,12 @@ function chapterFor(x) {
   if (/networking|gliderport|potluck|info night|sales|hiring|voiceos|pickle|mobbin|podcast|fireside|panel|internship/.test(s)) return 'magazine';
   return 'play';
 }
-const [deep, canva, more, reels2, ig, notes, colours] = await Promise.all([
+const [deep, canva, more, reels2, reels3, ig, notes, colours] = await Promise.all([
   getJSON('assets/deep/manifest.json', []),
   getJSON('assets/canva/manifest.json', []),
   getJSON('assets/more/manifest.json', []),
   getJSON('assets/reels2/manifest.json', []),
+  getJSON('assets/reels3/manifest.json', []),
   getJSON('assets/ig/manifest.json', []),
   getJSON('assets/notes.json', {}),
   getJSON('assets/colors.json', {}),
@@ -55,10 +56,12 @@ canva/tce-logo-1 canva/tce-logo-4 canva/brand-delusional-but-right canva/brand-g
 canva/that-label canva/cine-awards-vote
 more/sic-gbm-lightbulb-arena more/sic-gbm-crown more/launchpoint-makerspace-needs-you more/sic-officer-applications
 more/sic-merch-tee more/corgi-board-game-cafe
+ig/Df1Kucru9QB ig/Df1Be20zqyD ig/DfoJh1mThUO deep/save-the-makerspace-reel deep/launch-point-teaser deep/launchpoint-recap
+deep/join-startup-incubator deep/info-night-t-minus-5 deep/datahacks-teaser
 `.trim().split(/\s+/));
 const isDraft = (src) => DRAFTS.has(src.replace(/^assets\//, '').replace(/\.\w+$/, ''));
 const RETITLE = { 'assets/more/meet-the-board-yash.jpg': 'Meet the Board — Member Card' };
-for (const [list, dir] of [[canva, 'assets/canva/'], [more, 'assets/more/'], [reels2, 'assets/reels2/'], [ig, 'assets/ig/'], [deep, 'assets/deep/']]) {
+for (const [list, dir] of [[canva, 'assets/canva/'], [more, 'assets/more/'], [reels2, 'assets/reels2/'], [reels3, 'assets/reels3/'], [ig, 'assets/ig/'], [deep, 'assets/deep/']]) {
   for (const x of list) {
     const at = (f) => (!f ? f : f.startsWith('assets/') ? f : dir + f);
     const src = at(x.file);
@@ -243,7 +246,7 @@ function ensureGallery() {
   if (galleryReady) return galleryReady;
   galleryReady = (async () => {
     const [{ createGallery }] = await Promise.all([
-      import('./gallery.js?v=1796311958'),
+      import('./gallery.js?v=1796314331'),
       ...['500 46px "Cinzel"', '500 16px "Garet"', '34px "Garet"'].map((f) => document.fonts.load(f)),
     ]);
     const hasRecap = await fetch('assets/recap/recap.mp4', { method: 'HEAD' }).then((r) => r.ok).catch(() => false);   // the cinema plays the recap film once it exists
