@@ -156,8 +156,11 @@ export function createGallery({ canvas, chapters, works, portrait, showreel, onF
   const maxAniso = renderer.capabilities.getMaxAnisotropy();
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(BASE.fog);
-  scene.fog = new THREE.Fog(BASE.fog, 14, 60);
-  const camera = new THREE.PerspectiveCamera(62, 1, 0.1, 300);
+  // The haze thickens with distance but never closes: the furthest hall still reads through the doors.
+  // (fogFar is the distance over which it builds, not where it ends.)
+  if (!THREE.ShaderChunk.fog_fragment.includes('HAZE')) THREE.ShaderChunk.fog_fragment = THREE.ShaderChunk.fog_fragment.replace('smoothstep( fogNear, fogFar, vFogDepth )', '0.78 * ( 1.0 - exp( - max( vFogDepth - fogNear, 0.0 ) / fogFar ) ) /* HAZE */');
+  scene.fog = new THREE.Fog(BASE.fog, 16, 55);
+  const camera = new THREE.PerspectiveCamera(62, 1, 0.25, 400);
   scene.add(new THREE.HemisphereLight(0xfff8ec, 0xb9ad98, 2.5));
   const sun = new THREE.DirectionalLight(0xffeccd, 1.1); sun.position.set(4, 10, 6); scene.add(sun);
 
@@ -321,6 +324,7 @@ export function createGallery({ canvas, chapters, works, portrait, showreel, onF
     }
     if (K.rug) { const rl = Math.min(len - INTRO - 3, 9); disc(g, 3.4, rl, bas(0xffffff, { map: rugTex(K.rug[0], K.rug[1]) }), 0, 0.011, -INTRO - 1 - rl / 2); }
     if (K.extras === 'urns' || K.extras === 'plants') for (const s of [-1, 1]) for (const zz of [-1.3, -len + 1.3]) {
+      if (s === -1 && zz === -1.3) continue;                   // that corner belongs to the hall's name: nothing stands in front of it
       const x = s * (W / 2 - 1.0);
       if (K.extras === 'urns') {
         box(g, 0.6, 1.0, 0.6, trim, x, 0.5, zz); box(g, 0.72, 0.1, 0.72, trim, x, 1.05, zz);
@@ -352,8 +356,8 @@ export function createGallery({ canvas, chapters, works, portrait, showreel, onF
     if (pedH > 0.2) { const sh = new THREE.Shape(); const hw = DOOR_W / 2 + 0.75; sh.moveTo(-hw, 0); sh.lineTo(hw, 0); sh.lineTo(0, pedH); sh.closePath();
       const ped = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.34, bevelEnabled: false }), ps); ped.position.set(0, DOOR_H + 0.58, pz - 0.17); g.add(ped); }
     const label = canvasTex(1024, 96, (c, w, h) => {
-      c.font = '500 46px "Cinzel", serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.fillStyle = '#8a7446'; c.letterSpacing = '12px'; c.fillText(ch.title.replace(/^The /, '').toUpperCase(), w / 2, h / 2 + 4);
+      c.font = '600 54px "Cinzel", serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillStyle = '#4a3a18'; c.letterSpacing = '12px'; c.fillText(ch.title.replace(/^The /, '').toUpperCase(), w / 2, h / 2 + 4);
     });
     const lm = new THREE.Mesh(new THREE.PlaneGeometry(DOOR_W + 1.1, (DOOR_W + 1.1) * 96 / 1024), bas(0xffffff, { map: label, transparent: true })); lm.position.set(0, DOOR_H + 0.25, pz + 0.205); g.add(lm);
     // the same doorway seen from inside this room
@@ -392,17 +396,20 @@ export function createGallery({ canvas, chapters, works, portrait, showreel, onF
           const q = wallGroup(side, col.c);
           moulding(q, col.w, mh, 0, mcy, mould);
           if (col.title) {
-            const tw = col.w - 0.5, th = tw * 0.5;
+// the hall's name on a plaque of its own, proud of the carving, so nothing competes with it
+            const tw = col.w - 0.34, th = tw * 0.5;
+            box(q, tw + 0.12, th + 0.12, 0.11, bas(dim ? 0xb9995a : 0xa98a4e), 0, mcy, 0.055).userData.nobake = true;
+            box(q, tw + 0.04, th + 0.04, 0.12, bas(dim ? 0x24160c : 0xf7f1e2), 0, mcy, 0.06).userData.nobake = true;
             const tt = canvasTex(1024, 512, (c, w, h) => {
               c.clearRect(0, 0, w, h); c.textAlign = 'center'; c.textBaseline = 'middle';
-              const ink = dim ? '#e2c88f' : '#6f5c35';
-              let px = 92; c.letterSpacing = '10px'; const name = ch.title.toUpperCase();
-              do { c.font = `500 ${px}px "Cinzel", serif`; px -= 4; } while (c.measureText(name).width > w - 80 && px > 30);
+              const ink = dim ? '#ecd49c' : '#33270f';
+              let px = 112; c.letterSpacing = '10px'; const name = ch.title.toUpperCase();
+              do { c.font = `600 ${px}px "Cinzel", serif`; px -= 4; } while (c.measureText(name).width > w - 110 && px > 30);
               c.fillStyle = ink; c.fillText(name, w / 2, h * 0.4);
-              c.fillRect(w / 2 - 60, h * 0.58, 120, 2);
-              if (ch.style) { c.letterSpacing = '1px'; let q2 = 34; do { c.font = `${q2}px "Garet", sans-serif`; q2 -= 2; } while (c.measureText(ch.style).width > w - 80 && q2 > 18); c.globalAlpha = 0.85; c.fillText(ch.style, w / 2, h * 0.74); }
+              c.fillStyle = dim ? '#b9995a' : '#a98a4e'; c.fillRect(w / 2 - 70, h * 0.585, 140, 3); c.fillStyle = ink;
+              if (ch.style) { c.letterSpacing = '1px'; let q2 = 42; do { c.font = `${q2}px "Garet", sans-serif`; q2 -= 2; } while (c.measureText(ch.style).width > w - 120 && q2 > 20); c.globalAlpha = 0.9; c.fillText(ch.style, w / 2, h * 0.745); }
             });
-            const tm = new THREE.Mesh(new THREE.PlaneGeometry(tw, th), bas(0xffffff, { map: tt, transparent: true })); tm.position.set(0, mcy, 0.012); q.add(tm);
+            const tm = new THREE.Mesh(new THREE.PlaneGeometry(tw, th), bas(0xffffff, { map: tt, transparent: true })); tm.position.set(0, mcy, 0.122); tm.userData.nobake = true; q.add(tm);
           }
           moulding(q, col.w, 0.5, 0, 0.66, trim, 0.035, 0.025);
           const nxt = cols[i + 1];
@@ -430,11 +437,11 @@ export function createGallery({ canvas, chapters, works, portrait, showreel, onF
       const photo = K.name === 'darkroom', rim = 0.075, mat = photo ? 0.11 : 0;
       { const sd = new THREE.Mesh(new THREE.PlaneGeometry(s.w + 0.42, s.h + 0.42), shadowMat(0.1)); sd.position.set(0.015, s.cy - 0.045, 0.004); q.add(sd); }
       const ow = s.w + 2 * (mat + rim), oh = s.h + 2 * (mat + rim);
-      box(q, ow, oh, 0.09, gold, 0, s.cy, 0.045);
+      box(q, ow, oh, 0.09, gold, 0, s.cy, 0.045).userData.keep = 1;
       box(q, ow - 0.05, oh - 0.05, 0.02, lam(0x8f6f33), 0, s.cy, 0.1);
       const bd = new THREE.Mesh(new THREE.PlaneGeometry(s.w + 2 * mat + 0.03, s.h + 2 * mat + 0.03), bas(s.vid ? 0x0b0b0b : photo ? 0xf6f3ed : 0x2a2118)); bd.position.set(0, s.cy, 0.112); q.add(bd);
       const face = new THREE.Mesh(new THREE.PlaneGeometry(s.w, s.h), bas(BLANK)); face.position.set(0, s.cy, 0.115);
-      face.userData.index = s.index; q.add(face); hits.push(face);
+      face.userData.index = s.index; face.userData.keep = 1; q.add(face); hits.push(face);
       pieces.push({ ...s, face, pool, poolBase, lit: 0, faceZ: face.position.z, loaded: false, video: s.vid ? { el: null, tex: null, posterTex: null } : null });
     }
 
@@ -523,6 +530,37 @@ export function createGallery({ canvas, chapters, works, portrait, showreel, onF
   }
   const baking = /[?&]bake\b/.test(location.search);
   if (baking) window.__bake = { THREE, scene, rooms };
+
+  // ── Looking through the doors ──────────────────────────────────
+  // Every hall is always drawn, so the doorways line up into one long view of the whole gallery.
+  // Halls further off keep less: two away, the shell and the framed pieces; beyond that, only what
+  // a doorway can actually show (floor, ceiling, end walls, anything near the axis).
+  { const bb = new THREE.Box3(), sz = new THREE.Vector3();
+    for (const room of rooms) {
+      room.lods = [];
+      room.group.traverse((m) => {
+        if (!m.isMesh) return;
+        if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+        bb.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld); bb.getSize(sz);
+        const big = Math.max(sz.x, sz.y, sz.z);
+        const lod = big < 0.3 ? 2 : big >= 5 || (bb.min.x <= 3.2 && bb.max.x >= -3.2) ? (big < 0.7 ? 1 : 0) : m.userData.keep ? 1 : 2;
+        m.userData.lod = lod; if (lod) room.lods.push(m);
+        if (m.visible === false) m.userData.off = true;
+      });
+    } }
+  function refresh(room) {
+    const lvl = room.lvl ?? 2, carved = !!room.ornScene && lvl === 2;
+    for (const m of room.lods) m.visible = !m.userData.off && m.userData.lod <= lvl;
+    if (room.ornScene) room.ornScene.visible = carved;
+    for (const m of room.bake.plain) m.visible = !carved && m.userData.lod <= lvl;
+  }
+  // phones draw four halls deep: past that a doorway is a dozen pixels wide and the haze has it anyway
+  const REACH = matchMedia('(pointer: coarse)').matches ? 3 : 99;
+  function detail(room, d) {
+    const lvl = baking || d <= 1 ? 2 : d === 2 ? 1 : 0;
+    room.near = d <= 1; room.group.visible = baking || d <= REACH;
+    if (room.lvl !== lvl) { room.lvl = lvl; refresh(room); }
+  }
   const litMats = new Map();
   function applyBake(room, tex, gain) {
     tex.colorSpace = THREE.SRGBColorSpace; tex.channel = 1; tex.flipY = false;   // Blender reads the layout upside down from the browser
@@ -540,7 +578,7 @@ export function createGallery({ canvas, chapters, works, portrait, showreel, onF
         else m.material = [0, 1, 2, 3, 4, 5].map((i) => (i === m.userData.reveal ? litMats.get(fk) : litMats.get(key)));
       }
       // its portal stands in the bright hall, so it is shaded by hand: each face a steady tone, as if lit from the front
-      if (room.K.dark && m.userData.portal) {
+      if (m.userData.portal) {
         m.material = [0.86, 0.86, 1, 0.7, 1, 0.8].map((sh, i) => {
           const pk = `${room.index}:portal:${o.uuid}:${i}`;
           if (!litMats.has(pk)) litMats.set(pk, new THREE.MeshBasicMaterial({ color: o.color.clone().multiplyScalar(sh * 0.97), map: o.map || null, side: o.side, fog: o.fog }));
@@ -548,7 +586,7 @@ export function createGallery({ canvas, chapters, works, portrait, showreel, onF
         });
       }
     }
-    for (const m of room.bake.fake) m.visible = false;
+    for (const m of room.bake.fake) { m.visible = false; m.userData.off = true; }
   }
   if (!baking) fetch('assets/bake/manifest.json').then((r) => (r.ok ? r.json() : null)).then((man) => {
     if (!man) return;
@@ -590,7 +628,7 @@ export function createGallery({ canvas, chapters, works, portrait, showreel, onF
     gltf().then((l) => l.load(room.orn, (res) => {
       res.scene.traverse((m) => { if (m.isMesh) m.material = mats[m.name.split('_').pop()[0]] || mats.W; });
       res.scene.position.z = -room.z0; room.group.add(res.scene);
-      for (const m of room.bake.plain) m.visible = false;
+      room.ornScene = res.scene; refresh(room);
     }, undefined, () => { room.carved = false; })).catch(() => { room.carved = false; });
   }
 
@@ -598,16 +636,21 @@ export function createGallery({ canvas, chapters, works, portrait, showreel, onF
   const mid = (src) => (/^assets\/(?!_)/.test(src || '') && /\.jpe?g$/i.test(src) ? src.replace(/^assets\//, 'assets/_m/') : src);
   // stepping up to a still swaps in the full-resolution file
   const sharpen = (p) => { if (p.hi || p.vid) return; p.hi = true; loader.load(p.work.src, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; p.face.material.map = t; p.face.material.needsUpdate = true; }); };
+  const small = (src) => (/^assets\/(?!_)/.test(src || '') && /\.jpe?g$/i.test(src) ? src.replace(/^assets\//, 'assets/_s/') : null);
   let firstBatch = 0, firstDone = 0, primed = false;
   function ensureLoaded(cur) {
     for (const r of rooms) if (Math.abs(r.index - cur.index) <= 1) carve(r);
     for (const p of pieces) {
-      if (p.loaded || Math.abs(p.room.index - cur.index) > 1) continue;
+      const d = Math.abs(p.room.index - cur.index);
+      // two doors away a piece is a few pixels wide: the small index copy is plenty until you get nearer
+      if (d === 2 && !p.loaded && !p.thumbed) { p.thumbed = true; const s = small(p.vid ? p.work.poster : p.work.src);
+        if (s) loader.load(s, (t) => { if (p.shown) return; t.colorSpace = THREE.SRGBColorSpace; p.face.material.map = t; p.face.material.color.set(0xffffff); p.face.material.needsUpdate = true; }, undefined, () => {}); }
+      if (p.loaded || d > 1) continue;
       p.loaded = true;
       const counted = !primed && p.room.index === 0; if (counted) firstBatch++;
       const done = () => { if (counted) { firstDone++; onProgress?.(firstDone / firstBatch); } };
       const src = p.vid ? p.work.poster : p.work.src;
-      const show = (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; p.face.material.map = t; p.face.material.color.set(0xffffff); p.face.material.needsUpdate = true; if (p.video) p.video.posterTex = t; };
+      const show = (t) => { p.shown = true; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; p.face.material.map = t; p.face.material.color.set(0xffffff); p.face.material.needsUpdate = true; if (p.video) p.video.posterTex = t; };
       // the wall copy first (small, quick); if it fails, fall back to the full file once
       loader.load(mid(src), (t) => { show(t); done(); }, undefined, () => loader.load(src, (t) => { show(t); done(); }, undefined, done));
     }
@@ -682,7 +725,7 @@ export function createGallery({ canvas, chapters, works, portrait, showreel, onF
     const r = canvas.getBoundingClientRect();
     ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, camera); ray.far = 22;
-    const hit = ray.intersectObjects(hits.filter((h) => h.parent.parent.visible !== false), false)[0];
+    const hit = ray.intersectObjects(hits.filter((h) => { const p = pieces.find((x) => x.face === h); return !p || p.room.near !== false; }), false)[0];
     return hit ? hit.object.userData.index : null;
   }
   function resize() {
@@ -716,6 +759,7 @@ export function createGallery({ canvas, chapters, works, portrait, showreel, onF
     } else reelEl?.pause();
   }
 
+  const STATS = /[?&]stats/.test(location.search); let statN = 0, statT = 0;
   const clock = new THREE.Clock();
   const look = new THREE.Vector3(), basePos = new THREE.Vector3(), insPos = new THREE.Vector3(), insAt = new THREE.Vector3(), fogC = new THREE.Color(), tmpC = new THREE.Color();
   let lastInspect = null, wasInspect = false;
@@ -730,7 +774,7 @@ export function createGallery({ canvas, chapters, works, portrait, showreel, onF
     const r = roomAt(zc);
     if (r !== curRoom) {
       curRoom = r; ensureLoaded(r);
-      rooms.forEach((x) => { x.group.visible = Math.abs(x.index - r.index) <= 1; });
+      rooms.forEach((x) => detail(x, Math.abs(x.index - r.index)));
       cinema(r.ch.room === 'theater');
     }
     // atmosphere eases toward the room you are in; in a doorway it is half and half
@@ -759,7 +803,7 @@ export function createGallery({ canvas, chapters, works, portrait, showreel, onF
     if (!inspect) camera.rotation.z += THREE.MathUtils.clamp(vel * 0.0016, -0.015, 0.015);
 
     for (const c of cloths) {
-      if (!c.userData.room.group.visible) continue;
+      if (!c.userData.room.near) continue;
       const pos = c.geometry.attributes.position, base = c.userData.base;
       for (let k = 0; k < pos.count; k++) { const bx = base[k * 3], by = base[k * 3 + 1], hang = (c.userData.top - by) / c.userData.th; pos.array[k * 3 + 2] = (Math.sin(t * 0.9 + by * 1.4 + bx) * 0.04 + Math.cos(bx * 5) * 0.018) * hang; }
       pos.needsUpdate = true;
@@ -773,15 +817,16 @@ export function createGallery({ canvas, chapters, works, portrait, showreel, onF
       const h = ray.intersectObjects(hits, false)[0];
       centred = h && h.object.userData.index >= 0 ? pieces.find((p) => p.index === h.object.userData.index) || null : null;
     }
-    let near = hover && hover.room.group.visible ? hover : centred && centred.room === r ? centred : null;
+    let near = hover && hover.room.near ? hover : centred && centred.room === r ? centred : null;
     // the piece under the pointer (or in front of you) lights up a little
-    for (const p of pieces) { if (!p.room.group.visible) continue; const want = p === near || p === inspect ? 1 : 0; p.lit += (want - p.lit) * Math.min(1, dt * 8); p.pool.material.opacity = p.poolBase + p.lit * (1 - p.poolBase) * 0.6; p.face.position.z = p.faceZ + p.lit * 0.035; }
+    for (const p of pieces) { if (!p.room.near) continue; const want = p === near || p === inspect ? 1 : 0; p.lit += (want - p.lit) * Math.min(1, dt * 8); p.pool.material.opacity = p.poolBase + p.lit * (1 - p.poolBase) * 0.6; p.face.position.z = p.faceZ + p.lit * 0.035; }
     let nv = null, vd = 7; for (const p of pieces) { if (!p.video || p.room !== r) continue; const d = Math.abs(p.z - (zc - 3)); if (d < vd) { vd = d; nv = p; } }
     if (inspect) near = inspect;
     const key = near || r;
     if (key !== focused || !!inspect !== wasInspect) { focused = key; wasInspect = !!inspect; onFocus?.(near ? near.index : null, r.ch, !!inspect, !!(r.K.dark || r.K.dim)); }
     if (nv !== frame.nv) { frame.nv = nv; playing(nv); }
     renderer.render(scene, camera);
+    if (STATS) { statN++; statT += dt; if (statN === 30) { canvas.dataset.stats = JSON.stringify({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, ms: +(statT / 30 * 1000).toFixed(1), room: r.index, z: +zc.toFixed(1), detail: rooms.map((x) => x.lvl) }); statN = 0; statT = 0; } }
   }
 
   return {
